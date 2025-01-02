@@ -39,6 +39,8 @@ func InitDB() error {
 		return fmt.Errorf("error creating tables: %v", err)
 	}
 
+	AddDefaultCategories(DBInstance.DB)
+
 	return nil
 }
 

@@ -1,22 +1,27 @@
-const route = (event) =>  {
-    event = event || window.event;
-    event.preventDefault();
-    window.history.pushState({}, "", event.target.href);
-    handleLocation();
+function navigate(event, viewName) {
+    event.preventDefault(); 
+    showView(viewName); 
+
+
+    history.pushState({ view: viewName }, '', '/' + viewName);
 }
 
-const routes = {
-    "/": "/static/template/index.html",
+function showView(viewName) {
+
+    document.querySelectorAll('.view').forEach(view => view.style.display = 'none');
+    document.getElementById(viewName + '-view').style.display = 'block'; 
 }
 
-const handelLocation = async () => {
-    const path = window.location.pathname;
-    const route = routes[path] 
-    const html = await fetch(route).then((data) => data.text());
-    document.getElementById("main-page").innerHTML = html;
-}
 
-window.onpopstate = handelLocation;
-window.route = route;
+window.onpopstate = function(event) {
+    if (event.state && event.state.view) {
+        showView(event.state.view); 
+    }
+};
 
-handelLocation();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const path = window.location.pathname.split('/')[1] || 'home';
+    showView(path); 
+});
+

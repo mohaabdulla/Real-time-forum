@@ -8,82 +8,12 @@
     <link rel="stylesheet" href="/static/styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <script src="/src/router.js" defer></script>
 </head>
 
 <body>
-    <div id="root">
-        <nav id="main-nav" class="sidebar">
-            <a href="/home" onclick="navigate(event, 'home')">Home</a>
-            <a href="/login" onclick="navigate(event, 'login')">Login</a>
-            <a href="/register" onclick="navigate(event, 'register')">Register</a>
-            <a href="/profile" onclick="navigate(event, 'profile')">Profile</a>
-            <a href="/create-post" onclick="navigate(event, 'create-post')">Create Post</a>
-            <a href="/chat" onclick="navigate(event, 'chat')">Chat</a>
-            <div id="auth-nav"></div>
-        </nav>
-
-        <div id="main-container">
-            <!-- Home View -->
-            <div id="home-view" class="view">
-                <div class="layout-container">
-                    <aside class="vertical-sidebar">
-                    </aside>
-                    <main class="main-content">
-                        <section id="latest-posts"></section>
-                    </main>
-                </div>
-            </div>
-
-            <!-- Login View -->
-            <div id="login-view" class="view" style="display:none">
-                <div class="login-container fade-in">
-                    <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
-                    <form id="login-form">
-                        <div class="input-group">
-                            <i class="fas fa-envelope"></i>
-                            <input type="email" name="email" placeholder="Email" required>
-                        </div>
-                        <div class="input-group">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" name="password" placeholder="Password" required>
-                        </div>
-                        <button type="submit">Login</button>
-                    </form>
-                    <div class="footer">
-                        <p>Don't have an account? <a href="#" onclick="navigate(event, 'register')">Register here</a></p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Register View -->
-            <div id="register-view" class="view" style="display:none">
-                <div class="register-container fade-in">
-                    <h2><i class="fas fa-user-plus"></i> Register</h2>
-                    <form id="register-form">
-                        <div class="input-group">
-                            <i class="fas fa-user"></i>
-                            <input type="text" name="username" placeholder="Username" required>
-                        </div>
-                        <div class="input-group">
-                            <i class="fas fa-envelope"></i>
-                            <input type="email" name="email" placeholder="Email" required>
-                        </div>
-                        <div class="input-group">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" name="password" placeholder="Password" required>
-                        </div>
-                        <button type="submit">Register</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Other Views -->
-            <!-- Create Post, Profile, etc. -->
-        </div>
-    </div>
-
-
+    
+    <!-- <script src="static/src/router.js" defer></script> -->
+    <script src="static/src/vars.js" defer></script>
 </body>
 
 </html>

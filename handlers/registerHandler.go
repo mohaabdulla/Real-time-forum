@@ -16,16 +16,19 @@ var users = make(map[string]models.User)
 var UserMutex = &sync.Mutex{}
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
 
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		json.NewEncoder(w).Encode(map[string]string{"message": "Method not allowed"})
+		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
 
 	var user models.User
 	err := json.NewDecoder(r.Body).Decode(&user)
 	if err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"message": "Invalid request body"})
 		return
 	}
 
@@ -57,10 +60,10 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	users[user.ID] = user
 
 	insertQuery := `
-		INSERT INTO users (id, nickname, age, gender, first_name, last_name, email, password_hashed)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+		INSERT INTO users ( nickname, age, gender, first_name, last_name, email, password_hashed)
+		VALUES (?, ?, ?, ?, ?, ?, ?);
 	`
-	_, err = database.DBInstance.DB.Exec(insertQuery, user.ID, user.Nickname, user.Age, user.Gender, user.FirstName, user.LastName, user.Email, hashedPassword)
+	_, err = database.DBInstance.DB.Exec(insertQuery, user.Nickname, user.Age, user.Gender, user.FirstName, user.LastName, user.Email, hashedPassword)
 	if err != nil {
 		http.Error(w, "Error storing user in database", http.StatusInternalServerError)
 		return

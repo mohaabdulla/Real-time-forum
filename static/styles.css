@@ -1,39 +1,92 @@
-
-
+/* General Body and Styling */
 body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
     margin: 0;
-    font-family: Arial, sans-serif;
 }
 
-#root {
-    display: flex;
-    min-height: 100vh;
-}
-
-.sidebar {
-    width: 250px;
-    background-color: #333;
-    color: white;
-    display: flex;
-    flex-direction: column;
+.form-container {
+    background-color: #fff;
     padding: 20px;
-    box-sizing: border-box;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    width: 350px;
+    text-align: center;
 }
 
-.sidebar a {
+h2 {
+    margin-bottom: 20px;
+}
+
+/* Buttons for Switching Forms */
+.form-buttons button {
+    background-color: #4CAF50;
+    border: none;
     color: white;
+    padding: 10px 20px;
+    text-align: center;
     text-decoration: none;
-    margin: 10px 0;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
+}
+
+.form-buttons button:hover {
+    background-color: #45a049;
+}
+
+.form-buttons .active {
+    background-color: #3e8e41;
+}
+
+.form-buttons button:focus {
+    outline: none;
+}
+
+/* Forms Styles */
+.form {
+    display: none;
+    transition: opacity 0.3s ease;
+}
+
+.form.active {
+    display: block;
+}
+
+.hidden {
+    display: none;
+}
+
+form input, form button {
+    width: 100%;
     padding: 10px;
-    border-radius: 4px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #ddd;
 }
 
-.sidebar a:hover {
-    background-color: #444;
+form button {
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
 }
 
-#main-page {
-    flex: 1;
-    padding: 20px;
-    box-sizing: border-box;
+form button:hover {
+    background-color: #45a049;
+}
+
+form input[type="radio"] {
+    width: auto;
+}
+
+#register-message, #login-message {
+    margin-top: 20px;
+    font-size: 14px;
+    color: red;
 }

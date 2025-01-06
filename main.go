@@ -26,9 +26,11 @@ func main() {
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	http.HandleFunc("/", handlers.ServeMain)
-	
+	http.HandleFunc("/register", handlers.RegisterHandler)
+	http.HandleFunc("/login", handlers.LoginHandler)
+
 	// Start the HTTP server
-	fmt.Println("Starting server on :8080")
+	fmt.Println("server is running on http://localhost:8000")
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
 		log.Fatalf("Server failed to start: %v", err)

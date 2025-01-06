@@ -69,7 +69,7 @@ func GetUserBySession(sessionToken string) (*models.User, error) {
               JOIN sessions s ON u.email = s.email 
               WHERE s.session_token = ?`
 	row := DBInstance.DB.QueryRow(query, sessionToken)
-	err := row.Scan(&user.ID, &user.Nickname, &user.Email, &user.JoinDate)
+	err := row.Scan(&user.ID, &user.Nickname, &user.Email,)
 	if err == sql.ErrNoRows {
 		return nil, errors.New("no user found with the provided session token")
 	} else if err != nil {

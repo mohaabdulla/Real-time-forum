@@ -1,12 +1,12 @@
 package models
 
-import "time"
-
 type User struct {
-	ID           int
-	Nickname     string
-	Age          int
-	Gender       string
-	Email        string
-	JoinDate     time.Time
+	ID       string    `json:"id"`
+	Nickname string `json:"nickname"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Age      int    `json:"age"`
+	Gender   string `json:"gender"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }

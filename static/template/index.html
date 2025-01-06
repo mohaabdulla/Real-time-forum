@@ -11,7 +11,23 @@
 </head>
 
 <body>
-    
+    <form id="register-form">
+        <input type="text" id="reg-Nickname" placeholder="Nickname" required>
+        <input type="text" id="reg-First-Name" placeholder="First Name" required>
+        <input type="text" id="reg-Last-Name" placeholder="Last Name" required>
+        <input type="email" id="reg-email" placeholder="Email" required>
+        <input type="password" id="reg-password" placeholder="Password" required>
+        <label>
+            <input type="radio" name="gender" value="male" required> Male
+        </label>
+        <label>
+            <input type="radio" name="gender" value="female" required> Female
+        </label>
+        <input type="number" id="reg-age" placeholder="Age" required min="10" max="100">
+        <button type="submit">Register</button>
+    </form>
+    <div id="register-message"></div>
+
     <script src="static/src/router.js" defer></script>
 </body>
 

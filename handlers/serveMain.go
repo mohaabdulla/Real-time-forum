@@ -5,5 +5,11 @@ import (
 )
 
 func ServeMain(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "static/template/index.html") 
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	http.ServeFile(w, r, "static/template/index.html")
 }

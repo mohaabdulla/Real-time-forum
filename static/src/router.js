@@ -12,7 +12,7 @@ function router() {
 function showLoginAndRegister() {
     document.getElementById('login-form').style.display = 'block';
     document.getElementById('register-form').style.display = 'block';
-    document.getElementById('home-content').style.display = 'none';
+    document.getElementById('home-content').style.display = 'block';
 }
 
 function showHome() {

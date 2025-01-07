@@ -92,3 +92,19 @@ button[type="submit"]:hover {
     text-align: center;
     margin-top: 10px;
 }
+
+#home-page {
+    text-align: center;
+    padding: 20 px;
+    background-color: #0099ff;
+}
+
+.post-area {
+    position: absolute;
+    top: 50%;
+    left: 40%;
+    width: 25%;
+    max-width: 50%;
+    text-align: center;
+    background-color: #ff0000;
+}

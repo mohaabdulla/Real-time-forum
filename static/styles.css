@@ -1,3 +1,4 @@
+/* General Body Styles */
 body {
     font-family: Arial, sans-serif;
     background-color: #f4f4f4;
@@ -5,6 +6,7 @@ body {
     padding: 20px;
 }
 
+/* Main Container for the Website */
 .container {
     max-width: 800px;
     margin: 0 auto;
@@ -14,12 +16,7 @@ body {
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
 }
 
-h1 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 30px;
-}
-
+/* Auth Buttons (Login/Register) */
 .auth-buttons {
     text-align: center;
     margin-bottom: 30px;
@@ -41,15 +38,78 @@ h1 {
     background-color: #45a049;
 }
 
-.form-container {
-    max-width: 400px;
-    margin: 0 auto;
+/* Container for Login/Register Forms */
+.login-register-container {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    display: none; /* Hide the container initially */
 }
 
-form {
+/* Rotating Circles Effect */
+.login-register-container span {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #fff;
+    transition: 0.5s;
+}
+
+.login-register-container span:nth-child(1) {
+    border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+    animation: animate 6s linear infinite;
+}
+
+.login-register-container span:nth-child(2) {
+    border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+    animation: animate 4s linear infinite;
+}
+
+.login-register-container span:nth-child(3) {
+    border-radius: 41% 44% 56% 59%/38% 62% 63% 37%;
+    animation: animate2 10s linear infinite;
+}
+
+.login-register-container:hover span {
+    border: 6px solid var(--clr);
+    filter: drop-shadow(0 0 20px var(--clr));
+}
+
+@keyframes animate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes animate2 {
+    0% {
+        transform: rotate(360deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+/* Form Styling */
+.form-container {
+    position: absolute;
+    width: 300px;
+    height: 100%;
     display: flex;
+    justify-content: center;
+    align-items: center;
     flex-direction: column;
-    gap: 15px;
+    gap: 20px;
+}
+
+.form-container h2 {
+    font-size: 2em;
+    color: #fff;
 }
 
 input[type="text"],
@@ -60,17 +120,7 @@ input[type="number"] {
     border: 1px solid #ddd;
     border-radius: 5px;
     font-size: 16px;
-}
-
-.gender-selection {
-    margin: 10px 0;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-}
-
-.gender-selection label {
-    margin-right: 20px;
+    width: 100%;
 }
 
 button[type="submit"] {
@@ -93,18 +143,6 @@ button[type="submit"]:hover {
     margin-top: 10px;
 }
 
-#home-page {
-    text-align: center;
-    padding: 20 px;
-    background-color: #0099ff;
-}
-
-.post-area {
-    position: absolute;
-    top: 50%;
-    left: 40%;
-    width: 25%;
-    max-width: 50%;
-    text-align: center;
-    background-color: #ff0000;
+#login-form-container, #register-form-container {
+    display: none;
 }

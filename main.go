@@ -28,6 +28,7 @@ func main() {
 	http.HandleFunc("/", handlers.ServeMain)
 	http.HandleFunc("/register", handlers.RegisterHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
+	http.HandleFunc("/createpost", handlers.CreatePostHandler)
 
 	// Start the HTTP server
 	fmt.Println("server is running on http://localhost:8000")

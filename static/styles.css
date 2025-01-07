@@ -1,92 +1,94 @@
-/* General Body and Styling */
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: Arial, sans-serif;
     background-color: #f4f4f4;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
     margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+}
+
+.auth-buttons {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-buttons button {
+    padding: 12px 30px;
+    margin: 0 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+    transition: background-color 0.3s;
+}
+
+.auth-buttons button:hover {
+    background-color: #45a049;
 }
 
 .form-container {
-    background-color: #fff;
-    padding: 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    width: 350px;
-    text-align: center;
+    max-width: 400px;
+    margin: 0 auto;
 }
 
-h2 {
-    margin-bottom: 20px;
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 
-/* Buttons for Switching Forms */
-.form-buttons button {
-    background-color: #4CAF50;
-    border: none;
-    color: white;
-    padding: 10px 20px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 5px;
-    margin: 5px;
-}
-
-.form-buttons button:hover {
-    background-color: #45a049;
-}
-
-.form-buttons .active {
-    background-color: #3e8e41;
-}
-
-.form-buttons button:focus {
-    outline: none;
-}
-
-/* Forms Styles */
-.form {
-    display: none;
-    transition: opacity 0.3s ease;
-}
-
-.form.active {
-    display: block;
-}
-
-.hidden {
-    display: none;
-}
-
-form input, form button {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border-radius: 5px;
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"] {
+    padding: 12px;
     border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
 }
 
-form button {
+.gender-selection {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.gender-selection label {
+    margin-right: 20px;
+}
+
+button[type="submit"] {
+    padding: 12px;
     background-color: #4CAF50;
     color: white;
+    border: none;
+    border-radius: 5px;
     cursor: pointer;
+    font-size: 16px;
 }
 
-form button:hover {
+button[type="submit"]:hover {
     background-color: #45a049;
 }
 
-form input[type="radio"] {
-    width: auto;
-}
-
-#register-message, #login-message {
-    margin-top: 20px;
-    font-size: 14px;
+#login-message {
     color: red;
+    text-align: center;
+    margin-top: 10px;
 }

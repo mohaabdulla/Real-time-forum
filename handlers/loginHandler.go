@@ -3,13 +3,13 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"real-time-forum/cookies"
+	database "real-time-forum/database"
 	models "real-time-forum/models"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
-
-
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("content-type", "application/json")
@@ -53,6 +53,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid password", http.StatusUnauthorized)
 		return
 	}
+
+	sessionToken := cookies.GenerateRandomToken()
+
+	err = database.StoreSession(sessionToken, user.Email)
+	if err != nil {
+		http.Error(w, "Failed to create session", http.StatusInternalServerError)
+		return
+	}
+
+	cookies.SetLoginCookie(w, sessionToken)
+
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{"message": "Login successful"})
 }

@@ -13,7 +13,7 @@ func SetLoginCookie(w http.ResponseWriter, username string) {
 		Name:     "session_token",                
 		Value:    "some_unique_value",           
 		Path:     "/",                            
-		Expires:  time.Now().Add(12 * time.Hour), 
+		Expires:  time.Now().Add(24 * time.Hour), 
 		HttpOnly: true,                          
 	}
 

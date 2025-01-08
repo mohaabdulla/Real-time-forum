@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"real-time-forum/cookies"
 	database "real-time-forum/database"
 	models "real-time-forum/models"
 	"strings"
@@ -68,6 +69,16 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error storing user in database", http.StatusInternalServerError)
 		return
 	}
+
+	sessionToken := cookies.GenerateRandomToken()
+
+	err = database.StoreSession(sessionToken, user.Email)
+	if err != nil {
+		http.Error(w, "Failed to create session", http.StatusInternalServerError)
+		return
+	}
+
+	cookies.SetLoginCookie(w, sessionToken)
 
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{"message": "User registered successfully"})

@@ -33,14 +33,18 @@ registerButton.addEventListener('click', () => {
     registerFormContainer.style.display = 'block';
 });
 
-document.getElementById('logout-btn').addEventListener('click', async () => {
+logoutButton.addEventListener('click', async () => {
     try {
         const response = await fetch('/logout', {
             method: 'POST',
-            credentials: 'include'
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'  // This is crucial for sending cookies
         });
         
         if (response.ok) {
+            showUnauthenticatedUI();
             window.location.href = '/';
         }
     } catch (error) {

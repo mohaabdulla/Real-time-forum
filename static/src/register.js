@@ -1,40 +1,39 @@
 document.getElementById('register-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const messageElement = document.getElementById('register-message');
+    event.preventDefault(); // Prevent form submission and page refresh
 
-    const formData = {
-        nickname: document.getElementById('Nickname').value,
-        firstName: document.getElementById('First-Name').value,
-        lastName: document.getElementById('Last-Name').value,
-        email: document.getElementById('email').value,
-        gender: document.querySelector('input[name="gender"]:checked').value,
-        age: parseInt(document.getElementById('age').value),
-        password: document.getElementById('password').value
-    };
+    const nickname = document.getElementById('Nickname').value;
+    const firstName = document.getElementById('First-Name').value;
+    const lastName = document.getElementById('Last-Name').value;
+    const email = document.getElementById('email').value;
+    const gender = document.querySelector('input[name="gender"]:checked').value;
+    const age = parseInt(document.getElementById('age').value);
+    const password = document.getElementById('password').value;
 
     try {
         const response = await fetch('/register', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             },
-            credentials: 'include',
-            body: JSON.stringify(formData)
+            body: JSON.stringify({ nickname, firstName, lastName, email, gender, age, password }),
         });
 
-        const data = await response.json();
-
-        if (response.ok) {
-            messageElement.innerText = 'Registration successful!';
-            messageElement.style.color = 'green';
-            window.location.href = '/home';
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            const data = await response.json();
+            if (!response.ok) {
+                document.getElementById('register-message').innerText = data.message;
+                history.pushState({}, '', '/');
+                router();
+            } else {
+                document.getElementById('register-message').innerText = data.message;
+                history.pushState({}, '', '/home');
+                router();
+            }
         } else {
-            messageElement.innerText = data.message || 'Registration failed';
-            messageElement.style.color = 'red';
+            document.getElementById('register-message').innerText = "Server error occurred";
         }
     } catch (error) {
-        messageElement.innerText = 'Connection error occurred';
-        messageElement.style.color = 'red';
-        console.error('Registration error:', error);
+        document.getElementById('register-message').innerText = "An error occurred. Please try again.";
     }
 });

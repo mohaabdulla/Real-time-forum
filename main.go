@@ -28,6 +28,7 @@ func main() {
 	http.HandleFunc("/register", handlers.RegisterHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
 	http.HandleFunc("/logout", handlers.LogoutHandler)
+	http.HandleFunc("/profile", handlers.AuthMiddleware(handlers.GetUserProfile))
 	http.HandleFunc("/check-auth", handlers.AuthMiddleware(handlers.CheckAuthHandler))
 	http.HandleFunc("/posts", handlers.AuthMiddleware(handlers.CreatePostHandler))
 	http.HandleFunc("/createPost", handlers.AuthMiddleware(handlers.CreatePostHandler))

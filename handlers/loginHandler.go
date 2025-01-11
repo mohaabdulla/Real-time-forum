@@ -33,20 +33,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
             http.Error(w, "Identifier and password are required", http.StatusBadRequest)
             return
         }
-        var user models.User
-        UserMutex.Lock()
-        defer UserMutex.Unlock()
 
-        for _, existingUser := range users {
-            if existingUser.Email == loginData.Identifier || existingUser.Nickname == loginData.Identifier {
-                user = existingUser
-                break
-            }
-        }
-        if (user == models.User{}) {
+        query := `SELECT id, email, nickname, password FROM users WHERE email = ? OR nickname = ?`
+        row := database.DBInstance.DB.QueryRow(query, loginData.Identifier, loginData.Identifier)
+        
+        var user models.User
+        err = row.Scan(&user.ID, &user.Email, &user.Nickname, &user.Password)
+        if err != nil {
             http.Error(w, "User not found", http.StatusNotFound)
             return
         }
+
         err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(loginData.Password))
         if err != nil {
             http.Error(w, "Invalid password", http.StatusUnauthorized)

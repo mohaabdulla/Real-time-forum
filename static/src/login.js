@@ -1,5 +1,5 @@
 document.getElementById('login-form').addEventListener('submit', async (event) => {
-    event.preventDefault(); // Prevent form submission and page refresh
+    event.preventDefault(); 
 
     const identifier = document.getElementById('identifier').value;
     const password = document.getElementById('login-password').value;
@@ -24,6 +24,10 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
             if (!response.ok) {
                 document.getElementById('login-message').innerText = data.message;
             } else {
+                document.getElementById('logout-button').style.display = 'block';
+                document.getElementById('showLogin').style.display = 'none';
+                document.getElementById('showRegister').style.display = 'none';
+                document.getElementById('loginRegisterContainer').style.display = 'none';
                 history.pushState({}, '', '/home');
                 router();
             }

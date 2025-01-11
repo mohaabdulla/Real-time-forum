@@ -11,20 +11,15 @@
         <h1>Welcome to Real Time Forum</h1>
         
         <div class="auth-buttons">
-            <button id="showLogin">Login</button>
-            <button id="showRegister">Register</button>
-            <button id="logout-btn" style="display: none;">Logout</button>
-        </div>
+             <button id="showLogin">Login</button>
+             <button id="showRegister">Register</button>
+             <button id="logout-button" style="display: none;">Logout</button>
+         </div>
+            
+        
 
         <div id="home-page" style="display: none;">
-            <h2>Welcome to Real Time Forum</h2>
-            <div class="post-area">
-                <h2>Posts</h2>
-                <div id="posts-container"></div>
-            </div>
-        </div>
-
-        <div id="protected-content" style="display: none;">
+            <div id="posts-container"></div>
             <div id="profile-page"></div>
             <div id="messages-page"></div>
         </div>
@@ -37,17 +32,17 @@
             <div class="form-container">
                 <div id="login-form-container" style="display: none;">
                     <h2>Login</h2>
-                    <div id="login-form">
+                    <form id="login-form">
                         <input type="text" id="identifier" placeholder="Email or Nickname" required>
                         <input type="password" id="login-password" placeholder="Password" required>
                         <button type="submit" id="login-submit">Login</button>
                         <p id="login-message"></p>
-                    </div>
+                    </form>
                 </div>
 
                 <div id="register-form-container" style="display: none;">
                     <h2>Register</h2>
-                    <div id="register-form">
+                    <form id="register-form">
                         <input type="text" id="Nickname" placeholder="Nickname" required>
                         <input type="text" id="First-Name" placeholder="First Name" required>
                         <input type="text" id="Last-Name" placeholder="Last Name" required>
@@ -61,7 +56,7 @@
                         <input type="password" id="password" placeholder="Password" required>
                         <button type="submit" id="register-submit">Register</button>
                         <p id="register-message"></p>
-                    </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -70,6 +65,7 @@
     <script src="/static/src/auth.js"></script>
     <script src="/static/src/login.js"></script>
     <script src="/static/src/register.js"></script>
+    <script src="/static/src/logout.js" defer></script>
     <script src="/static/src/router.js"></script>
 </body>
 </html>

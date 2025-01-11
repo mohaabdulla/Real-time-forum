@@ -14,7 +14,9 @@ func SetLoginCookie(w http.ResponseWriter, username string) {
 		Value:    "some_unique_value",           
 		Path:     "/",                            
 		Expires:  time.Now().Add(24 * time.Hour), 
-		HttpOnly: true,                          
+		HttpOnly: true,    
+		Secure:   true,
+		SameSite: http.SameSiteStrictMode,                      
 	}
 
 	http.SetCookie(w, cookie)

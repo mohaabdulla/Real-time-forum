@@ -13,3 +13,24 @@ registerButton.addEventListener('click', () => {
     loginFormContainer.style.display = 'none';
     registerFormContainer.style.display = 'block';
 });
+
+async function checkAuthStatus() {
+    try {
+        const response = await fetch('/check-auth', {
+            method: 'GET',
+            credentials: 'include'
+        });
+        
+        if (response.ok) {
+            document.getElementById('logout-button').style.display = 'block';
+            document.getElementById('showLogin').style.display = 'none';
+            document.getElementById('showRegister').style.display = 'none';
+            history.pushState({}, '', '/home');
+            router();
+        }
+    } catch (error) {
+        console.log('Not authenticated');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', checkAuthStatus);

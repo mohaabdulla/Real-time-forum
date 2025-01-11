@@ -1,5 +1,5 @@
 document.getElementById('register-form').addEventListener('submit', async (event) => {
-    event.preventDefault(); // Prevent form submission and page refresh
+    event.preventDefault();
 
     const nickname = document.getElementById('Nickname').value;
     const firstName = document.getElementById('First-Name').value;
@@ -26,6 +26,10 @@ document.getElementById('register-form').addEventListener('submit', async (event
                 history.pushState({}, '', '/');
                 router();
             } else {
+                document.getElementById('logout-button').style.display = 'block';
+                document.getElementById('showLogin').style.display = 'none';
+                document.getElementById('showRegister').style.display = 'none';
+                document.getElementById('loginRegisterContainer').style.display = 'none';
                 document.getElementById('register-message').innerText = data.message;
                 history.pushState({}, '', '/home');
                 router();

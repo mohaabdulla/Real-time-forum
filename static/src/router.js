@@ -14,7 +14,6 @@ function router() {
 function showLoginRegisterPage() {
     document.getElementById('loginRegisterContainer').style.display = 'block';
     document.getElementById('home-page').style.display = 'none';
-    document.getElementById('protected-content').style.display = 'none';
 }
 
 function showLoginPage() {
@@ -22,7 +21,6 @@ function showLoginPage() {
     document.getElementById('login-form-container').style.display = 'block';
     document.getElementById('register-form-container').style.display = 'none';
     document.getElementById('home-page').style.display = 'none';
-    document.getElementById('protected-content').style.display = 'none';
 }
 
 function showRegisterPage() {
@@ -30,13 +28,13 @@ function showRegisterPage() {
     document.getElementById('login-form-container').style.display = 'none';
     document.getElementById('register-form-container').style.display = 'block';
     document.getElementById('home-page').style.display = 'none';
-    document.getElementById('protected-content').style.display = 'none';
 }
 
 function showHomePage() {
     document.getElementById('loginRegisterContainer').style.display = 'none';
     document.getElementById('home-page').style.display = 'block';
-    document.getElementById('protected-content').style.display = 'none';
+    document.getElementById('showLogin').style.display = 'none';
+    document.getElementById('showRegister').style.display = 'none';
 }
 
 window.addEventListener('popstate', router);

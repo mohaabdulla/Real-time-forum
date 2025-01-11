@@ -7,16 +7,16 @@ import (
 
 func GetLatestPosts() ([]models.Post, error) {
 	query := `
-        SELECT p.id, p.title, p.content, u.username, p.created_at, p.image_path,
-               GROUP_CONCAT(c.name) AS categories
-        FROM posts p
-        JOIN users u ON p.user_id = u.id
-        LEFT JOIN post_categories pc ON p.id = pc.post_id
-        LEFT JOIN categories c ON pc.category_id = c.id
-        GROUP BY p.id
-        ORDER BY p.created_at DESC
-        LIMIT 10
-    `
+    SELECT p.id, p.title, p.content, u.username, p.created_at, p.image_path,
+           COALESCE(GROUP_CONCAT(c.name), '') AS categories
+    FROM posts p
+    JOIN users u ON p.user_id = u.id
+    LEFT JOIN post_categories pc ON p.id = pc.post_id
+    LEFT JOIN categories c ON pc.category_id = c.id
+    GROUP BY p.id
+    ORDER BY p.created_at DESC
+    LIMIT 10
+	`
 	rows, err := DBInstance.DB.Query(query)
 	if err != nil {
 		return nil, err

@@ -29,9 +29,8 @@ func main() {
 	http.HandleFunc("/login", handlers.LoginHandler)
 	http.HandleFunc("/logout", handlers.LogoutHandler)
 	http.HandleFunc("/profile", handlers.AuthMiddleware(handlers.GetUserProfile))
+	http.HandleFunc("/posts", handlers.GetAllPostsHandler)
 	http.HandleFunc("/check-auth", handlers.AuthMiddleware(handlers.CheckAuthHandler))
-	http.HandleFunc("/posts", handlers.AuthMiddleware(handlers.CreatePostHandler))
-	http.HandleFunc("/createPost", handlers.AuthMiddleware(handlers.CreatePostHandler))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	err = http.ListenAndServe(":8080", nil)

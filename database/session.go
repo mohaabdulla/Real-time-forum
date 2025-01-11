@@ -62,7 +62,7 @@ func GetEmailFromSession(token string) (string, error) {
 func GetUserBySession(sessionToken string) (*models.User, error) {
 	var user models.User
 
-	query := `SELECT u.id, u.username, u.email, u.created_at, 
+	query := `SELECT u.id, u.nickname, u.email, u.created_at, 
                      COALESCE((SELECT COUNT(*) FROM posts WHERE user_id = u.id), 0) AS post_count,
                      COALESCE((SELECT COUNT(*) FROM comments WHERE user_id = u.id), 0) AS comment_count
               FROM users u 

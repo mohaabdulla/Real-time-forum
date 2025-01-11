@@ -2,8 +2,8 @@ package RealTimeForum
 
 import (
 	"database/sql"
-	models "real-time-forum/models"
 	"net/http"
+	models "real-time-forum/models"
 	"strings"
 )
 
@@ -14,7 +14,6 @@ func CreateCategory(name string) (int64, error) {
 	}
 	return result.LastInsertId()
 }
-
 
 func GetAllCategories() ([]models.Category, error) {
 	rows, err := DBInstance.DB.Query("SELECT id, name FROM categories")
@@ -34,15 +33,15 @@ func GetAllCategories() ([]models.Category, error) {
 	return categories, nil
 }
 
-
 func AssociateCategoryWithPost(postID, categoryID int) error {
-	_, err := DBInstance.DB.Exec("UPDATE posts SET category_id = ? WHERE id = ?", categoryID, postID)
+	_, err := DBInstance.DB.Exec("INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)", postID, categoryID)
 	return err
 }
+
 func GetPostsByCategories(selectedCategories []string) ([]models.Post, error) {
 
 	query := `
-		SELECT p.id, p.title, p.content, u.username, p.created_at, p.image_path,
+		SELECT p.id, p.title, p.content, u.nickname, p.created_at,
 		       GROUP_CONCAT(DISTINCT c.name) AS categories
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
@@ -59,12 +58,10 @@ func GetPostsByCategories(selectedCategories []string) ([]models.Post, error) {
 		ORDER BY p.created_at DESC
 	`
 
-
 	args := make([]interface{}, len(selectedCategories))
 	for i, category := range selectedCategories {
 		args[i] = category
 	}
-
 
 	rows, err := DBInstance.DB.Query(query, args...)
 	if err != nil {
@@ -76,11 +73,11 @@ func GetPostsByCategories(selectedCategories []string) ([]models.Post, error) {
 	for rows.Next() {
 		var p models.Post
 		var categoriesString string
-		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.Username, &p.CreatedAt, &p.ImagePath, &categoriesString)
+		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickNAme, &p.CreatedAt, &categoriesString)
 		if err != nil {
 			return nil, err
 		}
-		
+
 		p.Categories = strings.Split(categoriesString, ",")
 		posts = append(posts, p)
 	}
@@ -88,11 +85,9 @@ func GetPostsByCategories(selectedCategories []string) ([]models.Post, error) {
 	return posts, nil
 }
 
-
 func AddDefaultCategories(db *sql.DB) error {
 
 	categories := []string{"science", "technology", "art", "sport", "games"}
-
 
 	stmt, err := db.Prepare("INSERT INTO categories (name) VALUES (?)")
 	if err != nil {
@@ -100,11 +95,10 @@ func AddDefaultCategories(db *sql.DB) error {
 	}
 	defer stmt.Close()
 
-
 	for _, category := range categories {
 		_, err := stmt.Exec(category)
 		if err != nil {
-			
+
 			return err
 		}
 	}
@@ -115,13 +109,11 @@ func AddDefaultCategories(db *sql.DB) error {
 func ValidateCategoriesPath(r *http.Request) bool {
 	validCategories := []string{"technology", "science", "art", "sport", "games"}
 
-	
 	for key := range r.URL.Query() {
 		if key != "categories" {
 			return false
 		}
 	}
-
 
 	categories := r.URL.Query()["categories"]
 	for _, cat := range categories {

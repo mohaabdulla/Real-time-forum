@@ -7,7 +7,7 @@ import (
 
 func GetLatestPosts() ([]models.Post, error) {
 	query := `
-    SELECT p.id, p.title, p.content, u.username, p.created_at, p.image_path,
+    SELECT p.id, p.title, p.content, u.nickname, p.created_at,
            COALESCE(GROUP_CONCAT(c.name), '') AS categories
     FROM posts p
     JOIN users u ON p.user_id = u.id
@@ -27,7 +27,7 @@ func GetLatestPosts() ([]models.Post, error) {
 	for rows.Next() {
 		var p models.Post
 		var categories string
-		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.Username, &p.CreatedAt, &p.ImagePath, &categories)
+		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickNAme, &p.CreatedAt, &categories)
 
 		if err != nil {
 			return nil, err

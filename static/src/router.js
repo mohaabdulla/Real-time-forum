@@ -3,7 +3,81 @@ const routes = {
     '/login': showLoginPage,
     '/register': showRegisterPage,
     '/home': showHomePage,
+    '/profile': showProfilePage,
+    '/posts': showPostsPage,
+    '/create-post': showCreatePostPage,
+    '/chat': showChatPage
 };
+
+function hideAllPages() {
+    const pages = [
+        'loginRegisterContainer',
+        'home-page',
+        'profile-page',
+        'posts-page',
+        'create-post-page',
+        'chat-page'
+    ];
+    pages.forEach(page => {
+        const element = document.getElementById(page);
+        if (element) element.style.display = 'none';
+    });
+}
+
+function showLoginRegisterPage() {
+    hideAllPages();
+    document.getElementById('loginRegisterContainer').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('showLogin').style.display = 'block';
+    document.getElementById('showRegister').style.display = 'block';
+}
+
+function showLoginPage() {
+    hideAllPages();
+    document.getElementById('loginRegisterContainer').style.display = 'block';
+    document.getElementById('login-form-container').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'none';
+}
+
+function showRegisterPage() {
+    hideAllPages();
+    document.getElementById('loginRegisterContainer').style.display = 'block';
+    document.getElementById('register-form-container').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'none';
+}
+
+function showHomePage() {
+    hideAllPages();
+    document.getElementById('home-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('showLogin').style.display = 'none';
+    document.getElementById('showRegister').style.display = 'none';
+    document.getElementById('logout-button').style.display = 'none';
+}
+
+function showProfilePage() {
+    hideAllPages();
+    document.getElementById('profile-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
+}
+
+function showPostsPage() {
+    hideAllPages();
+    document.getElementById('posts-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
+}
+
+function showCreatePostPage() {
+    hideAllPages();
+    document.getElementById('create-post-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
+}
+
+function showChatPage() {
+    hideAllPages();
+    document.getElementById('chat-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
+}
 
 function router() {
     const path = window.location.pathname;
@@ -11,31 +85,20 @@ function router() {
     route();
 }
 
-function showLoginRegisterPage() {
-    document.getElementById('loginRegisterContainer').style.display = 'block';
-    document.getElementById('home-page').style.display = 'none';
-}
-
-function showLoginPage() {
-    document.getElementById('loginRegisterContainer').style.display = 'block';
-    document.getElementById('login-form-container').style.display = 'block';
-    document.getElementById('register-form-container').style.display = 'none';
-    document.getElementById('home-page').style.display = 'none';
-}
-
-function showRegisterPage() {
-    document.getElementById('loginRegisterContainer').style.display = 'block';
-    document.getElementById('login-form-container').style.display = 'none';
-    document.getElementById('register-form-container').style.display = 'block';
-    document.getElementById('home-page').style.display = 'none';
-}
-
-function showHomePage() {
-    document.getElementById('loginRegisterContainer').style.display = 'none';
-    document.getElementById('home-page').style.display = 'block';
-    document.getElementById('showLogin').style.display = 'none';
-    document.getElementById('showRegister').style.display = 'none';
-}
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.sidebar a').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = e.target.getAttribute('data-page');
+            if (page === 'logout') {
+                handleLogout();
+                return;
+            }
+            history.pushState(null, '', `/${page}`);
+            routes[`/${page}`]();
+        });
+    });
+});
 
 window.addEventListener('popstate', router);
 window.addEventListener('DOMContentLoaded', router);

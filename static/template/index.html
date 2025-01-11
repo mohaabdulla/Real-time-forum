@@ -8,23 +8,58 @@
 </head>
 <body>
     <div class="container">
-        <h1>Welcome to Real Time Forum</h1>
-        
+            <div class="sidebar" id="sidebar" style="display: none;">
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="home">Home</a></li>
+                    <li><a href="#" data-page="profile">Profile</a></li>
+                    <li><a href="#" data-page="posts">Posts</a></li>
+                    <li><a href="#" data-page="create-post">Create Post</a></li>
+                    <li><a href="#" data-page="chat">Chat</a></li>
+                    <li><a href="#" data-page="logout">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="container no-sidebar" id="main-container">
+
         <div class="auth-buttons">
              <button id="showLogin">Login</button>
              <button id="showRegister">Register</button>
              <button id="logout-button" style="display: none;">Logout</button>
-         </div>
-            
-        
+        </div>
 
         <div id="home-page" style="display: none;">
+            <h2>Home</h2>
             <div id="posts-container"></div>
-            <div id="profile-page"></div>
-            <div id="messages-page"></div>
+        </div>
+
+        <div id="profile-page" style="display: none;">
+            <h2>Profile</h2>
+            <div id="user-profile"></div>
+        </div>
+
+        <div id="posts-page" style="display: none;">
+            <h2>All Posts</h2>
+            <div id="all-posts-container"></div>
+        </div>
+
+        <div id="create-post-page" style="display: none;">
+            <h2>Create New Post</h2>
+            <form id="create-post-form">
+                <input type="text" id="post-title" placeholder="Post Title" required>
+                <textarea id="post-content" placeholder="Post Content" required></textarea>
+                <button type="submit">Create Post</button>
+            </form>
+        </div>
+
+        <div id="chat-page" style="display: none;">
+            <h2>Chat</h2>
+            <div id="chat-container"></div>
         </div>
 
         <div class="login-register-container" id="loginRegisterContainer" style="display: none;">
+            <h1 style="text-align: center; margin: 20px 0; font-size: 3rem; color: #333;">Welcome to Real Time Forum</h1>
             <span style="--clr:#eeff00;"></span>
             <span style="--clr:#00ffdd;"></span>
             <span style="--clr:#e900d5;"></span>

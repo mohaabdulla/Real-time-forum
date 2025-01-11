@@ -34,7 +34,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
             return
         }
 
-        query := `SELECT id, email, nickname, password FROM users WHERE email = ? OR nickname = ?`
+        query := `SELECT id, email, nickname, password_hashed FROM users WHERE email = ? OR nickname = ?`
         row := database.DBInstance.DB.QueryRow(query, loginData.Identifier, loginData.Identifier)
         
         var user models.User

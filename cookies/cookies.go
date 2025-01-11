@@ -8,15 +8,15 @@ import (
 	"time"
 )
 
-func SetLoginCookie(w http.ResponseWriter, username string) {
+func SetLoginCookie(w http.ResponseWriter, sessionToken string) {
 	cookie := &http.Cookie{
-		Name:     "session_token",                
-		Value:    "some_unique_value",           
-		Path:     "/",                            
-		Expires:  time.Now().Add(24 * time.Hour), 
-		HttpOnly: true,    
+		Name:     "session_token",
+		Value:    sessionToken,
+		Path:     "/",
+		Expires:  time.Now().Add(24 * time.Hour),
+		HttpOnly: true,
 		Secure:   true,
-		SameSite: http.SameSiteStrictMode,                      
+		SameSite: http.SameSiteStrictMode,
 	}
 
 	http.SetCookie(w, cookie)
@@ -34,7 +34,7 @@ func GenerateRandomToken() string {
 	token := make([]byte, 32)
 	_, err := rand.Read(token)
 	if err != nil {
-		panic(err) 
+		panic(err)
 	}
 	return hex.EncodeToString(token)
 }

@@ -1,6 +1,6 @@
 function fetchPosts() {
-    fetch('/posts', {
-        method: 'GET',
+    fetch('/posts-data', {
+        method: 'POST',
         credentials: 'include',
     })
         .then((response) => {

@@ -26,14 +26,15 @@ func main() {
 
 	http.HandleFunc("/", handlers.ServeMain)
 	http.HandleFunc("/register", handlers.RegisterHandler)
-	http.HandleFunc("/login", handlers.LoginHandler)
+	http.HandleFunc("/login", handlers.LoginHandler) 
 	http.HandleFunc("/logout", handlers.LogoutHandler)
 	http.HandleFunc("/profile", handlers.AuthMiddleware(handlers.GetUserProfile))
-	http.HandleFunc("/posts", handlers.GetAllPostsHandler)
+	http.HandleFunc("/posts-data", handlers.GetAllPostsHandler)
 	http.HandleFunc("/create-post", handlers.AuthMiddleware(handlers.CreatePostHandler))
 	http.HandleFunc("/add-comment", handlers.AuthMiddleware(handlers.AddCommentHandler))
-    http.HandleFunc("/comments/", handlers.GetCommentsHandler)
+	http.HandleFunc("/comments/", handlers.GetCommentsHandler)
 	http.HandleFunc("/check-auth", handlers.AuthMiddleware(handlers.CheckAuthHandler))
+	http.HandleFunc("/chat", handlers.AuthMiddleware(handlers.HandleWebSocket))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	err = http.ListenAndServe(":8080", nil)

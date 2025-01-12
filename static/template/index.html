@@ -68,8 +68,21 @@
 
         <div id="chat-page" style="display: none;">
             <h2>Chat</h2>
-            <div id="chat-container"></div>
+            <div class="chat-layout">
+                <div class="users-sidebar">
+                    <h3>Online Users</h3>
+                    <ul id="userList" class="user-list"></ul>
+                </div>
+                <div class="chat-main">
+                    <div id="chat-container"></div>
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="Type your message">
+                        <button id="send">Send</button>
+                    </div>
+                </div>
+            </div>
         </div>
+        
 
         <div class="login-register-container" id="loginRegisterContainer" style="display: none;">
             <h1 style="text-align: center; margin: 20px 0; font-size: 3rem; color: #333;">Welcome to Real Time Forum</h1>
@@ -116,7 +129,10 @@
     <script src="/static/src/profile.js"></script>
     <script src="/static/src/posts.js"></script>
     <script src="/static/src/createPost.js"></script>
+    <script src="/static/src/websocket.js"></script>
+    <script src="/static/src/list.js"></script>
     <script src="/static/src/logout.js" defer></script>
     <script src="/static/src/router.js"></script>
+
 </body>
 </html>

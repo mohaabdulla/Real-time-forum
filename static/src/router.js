@@ -1,4 +1,20 @@
-const routes = {
+window.navigateTo = navigateTo;
+
+function navigateTo(route) {
+    history.pushState({}, '', route);
+    if (Routes[route]) {
+        Routes[route](); 
+
+        if (route === '/posts') {
+            fetchPosts();
+        }
+
+    } else {
+        console.log('Route not found');
+    }
+}
+
+const Routes = {
     '/': showLoginRegisterPage,
     '/login': showLoginPage,
     '/register': showRegisterPage,
@@ -8,7 +24,6 @@ const routes = {
     '/create-post': showCreatePostPage,
     '/chat': showChatPage
 };
-
 function hideAllPages() {
     const pages = [
         'loginRegisterContainer',
@@ -81,7 +96,7 @@ function showChatPage() {
 
 function router() {
     const path = window.location.pathname;
-    const route = routes[path] || routes['/'];
+    const route = Routes[path] || Routes['/'];
     route();
 }
 
@@ -95,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             history.pushState(null, '', `/${page}`);
-            routes[`/${page}`]();
+            Routes[`/${page}`]();
         });
     });
 });

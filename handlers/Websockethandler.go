@@ -25,7 +25,7 @@ func HandleConnection(conn *websocket.Conn) {
 
 func List(conn *websocket.Conn) {
 
-	query := `SELECT id, nickname FROM users`
+	 query := `SELECT id, nickname FROM users ORDER BY LOWER(nickname) ASC`
 	rows, err := database.DBInstance.DB.Query(query)
 
 	if err != nil {

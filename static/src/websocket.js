@@ -22,6 +22,7 @@ ws.onmessage = function(event) {
         data.users.forEach(user => {
             const li = document.createElement('li');
             li.textContent = user;
+            li.classList.add('user-list-item');
             li.onclick = () => selectUser(user);
             userList.appendChild(li);
         });

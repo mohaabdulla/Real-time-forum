@@ -1,10 +1,10 @@
 package models
 
 type Chat struct {
-	Sender   string `json:"sender"`
-	Receiver string `json:"receiver"`
-	content  string `json:"content"`
-	Time     string `json:"time"`
+    ID        int    `json:"id"`
+    Sender    string `json:"sender"`
+    Receiver  string `json:"receiver"`
+    Content   string `json:"content"`
+    Time      string `json:"time"`
+    IsRead    bool   `json:"is_read"`
 }
-
-

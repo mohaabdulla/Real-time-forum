@@ -3,8 +3,23 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	  models "real-time-forum/models"
+	database "real-time-forum/database"
+	models "real-time-forum/models"
 )
+
+func GetChatHistory(w http.ResponseWriter, r *http.Request) {
+	currentUser := GetUserEmailFromContext(r)
+	otherUser := r.URL.Query().Get("user")
+
+	messages, err := database.GetChatHistory(currentUser, otherUser)
+	if err != nil {
+		http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(messages)
+}
 
 var (
 	messageChannel = make(chan models.Chat)
@@ -12,9 +27,10 @@ var (
 
 func MessageHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	
+
 	select {
 	case msg := <-messageChannel:
+
 		if msg.Receiver == "" {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			json.NewEncoder(w).Encode(map[string]string{"message": "Please select a user to send your message"})

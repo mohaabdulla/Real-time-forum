@@ -1,31 +1,88 @@
 let selectedUser = '';
-
 const chatContainer = document.getElementById('chat-container');
+let isPageRefreshing = false;
 
-function displayMessage(message) {
+// Detect page refresh or close
+window.addEventListener('beforeunload', () => {
+    isPageRefreshing = true;
+});
+
+// Function to display messages
+function displayMessage(message, type) {
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${message.sender === currentUser ? 'sent' : 'received'}`;
+    messageDiv.className = `message ${type}`;
     messageDiv.innerHTML = `
-        <span class="sender">${message.sender}</span>
-        <p>${message.content}</p>
-        <span class="time">${new Date(message.time).toLocaleTimeString()}</span>
+        <div class="message-content">${message.content}</div>
+        <div class="message-time">${new Date(message.time).toLocaleTimeString()}</div>
     `;
     chatContainer.appendChild(messageDiv);
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
-const ws = new WebSocket('ws://localhost:8080/chat');
 
+// Function to connect to WebSocket
+function connectWebSocket() {
+    const ws = new WebSocket('ws://localhost:8080/chat');
+
+    ws.onopen = function() {
+        console.log('WebSocket connection established');
+    };
+
+    ws.onmessage = function(event) {
+        const message = JSON.parse(event.data);
+        if (message.type === 'user-list') {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            message.users.forEach(user => {
+                const li = document.createElement('li');
+                li.textContent = user;
+                li.classList.add('user-list-item');
+                li.onclick = () => selectUser(user);
+                userList.appendChild(li);
+            });
+        } else if (message.type === 'chat-message') {
+            displayMessage(message, message.sender === document.getElementById('userList').getAttribute('data-current-user') ? 'sent' : 'received');
+        }
+    };
+
+    ws.onerror = function(error) {
+        console.error('WebSocket error:', error);
+    };
+
+    ws.onclose = function() {
+     
+        if (!isPageRefreshing) {
+           
+            setTimeout(connectWebSocket, 300);
+        }
+    };
+
+    return ws;
+}
+
+// Initialize WebSocket connection
+let ws = connectWebSocket();
+
+// Send message
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
     const content = messageInput.value.trim();
     
-    if (!content || !window.selectedUser) return;
+    // if (!selectedUser) {
+    //     alert('Please select a user .');
+    //     return;
+    // }
+
+    if (!content) {
+        alert('Please enter a message.');
+        return;
+    }
     
     const message = {
         sender: document.getElementById('userList').getAttribute('data-current-user'),
-        receiver: window.selectedUser,
+        receiver: selectedUser,
         content: content,
-        time: new Date().toLocaleTimeString()
+        time: new Date().toISOString(),
+        type: 'chat-message'
     };
     
     ws.send(JSON.stringify(message));
@@ -33,42 +90,23 @@ document.getElementById('send').addEventListener('click', function() {
     messageInput.value = '';
 });
 
-function displayMessage(message, type) {
-    const chatContainer = document.getElementById('chat-container');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${type}`;
-    messageDiv.innerHTML = `
-        <div class="message-content">${message.content}</div>
-        <div class="message-time">${message.time}</div>
-    `;
-    chatContainer.appendChild(messageDiv);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-}
-
-ws.onmessage = function(event) {
-    const message = JSON.parse(event.data);
-    if (message.type === 'user-list') {
-        const userList = document.getElementById('userList');
-        userList.innerHTML = '';
-        message.users.forEach(user => {
-            const li = document.createElement('li');
-            li.textContent = user;
-            li.classList.add('user-list-item');
-            li.onclick = () => selectUser(user);
-            userList.appendChild(li);
-        });
-    } else {
-        displayMessage(message, 'received');
-    }
-};
-
+// Select user and load chat history
 function selectUser(user) {
-    window.selectedUser = user;
+    selectedUser = user;
     fetch(`/api/chat-history?user1=${document.getElementById('userList').getAttribute('data-current-user')}&user2=${user}`)
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to fetch chat history');
+            }
+            return response.json();
+        })
         .then(messages => {
             chatContainer.innerHTML = '';
             messages.forEach(message => displayMessage(message, message.sender === document.getElementById('userList').getAttribute('data-current-user') ? 'sent' : 'received'));
+        })
+        .catch(error => {
+            console.error('Error fetching chat history:', error);
+            alert('Failed to load chat history. Please try again.');
         });
     document.getElementById('messageInput').placeholder = `Message ${user}`;
 }

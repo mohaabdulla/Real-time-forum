@@ -1,9 +1,9 @@
 package RealTimeForum
 
 import (
+	"fmt"
+	"log"
 	models "real-time-forum/models"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
@@ -17,7 +17,7 @@ func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
     `
 	rows, err := DBInstance.DB.Query(query, user1, user2, user2, user1)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("error querying chat history: %v", err)
 	}
 	defer rows.Close()
 
@@ -26,19 +26,40 @@ func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
 		var msg models.Chat
 		err := rows.Scan(&msg.Content, &msg.Sender, &msg.Receiver, &msg.Time)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("error scanning chat history row: %v", err)
 		}
 		messages = append(messages, msg)
 	}
+
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating over chat history rows: %v", err)
+	}
+
+	log.Printf("Retrieved %d messages between %s and %s", len(messages), user1, user2)
 	return messages, nil
 }
+
 func SaveMessage(senderEmail, receiverEmail, content string) error {
 	query := `
-        INSERT INTO messages (content, sender_id, receiver_id)
-        SELECT ?, s.id, r.id
-        FROM users s, users r
-        WHERE s.email = ? AND r.email = ?
+        INSERT INTO messages (content, sender_id, receiver_id, created_at)
+        SELECT ?, sender.id, receiver.id, CURRENT_TIMESTAMP
+        FROM users AS sender, users AS receiver
+        WHERE sender.email = ? AND receiver.email = ?
     `
-	_, err := DBInstance.DB.Exec(query, content, senderEmail, receiverEmail)
-	return err
+	result, err := DBInstance.DB.Exec(query, content, senderEmail, receiverEmail)
+	if err != nil {
+		return fmt.Errorf("error saving message: %v", err)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("error checking rows affected: %v", err)
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("no sender or receiver found with the provided emails")
+	}
+
+	log.Printf("Message saved successfully from %s to %s", senderEmail, receiverEmail)
+	return nil
 }

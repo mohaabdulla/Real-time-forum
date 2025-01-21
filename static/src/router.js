@@ -5,7 +5,7 @@ function navigateTo(route) {
     if (Routes[route]) {
         Routes[route](); 
 
-        if (route === '/posts') {
+        if (route === '/home') {
             fetchPosts();
         }
 
@@ -20,7 +20,6 @@ const Routes = {
     '/register': showRegisterPage,
     '/home': showHomePage,
     '/profile': showProfilePage,
-    '/posts': showPostsPage,
     '/create-post': showCreatePostPage,
     '/chat': showChatPage
 };
@@ -68,6 +67,8 @@ function showHomePage() {
     document.getElementById('showLogin').style.display = 'none';
     document.getElementById('showRegister').style.display = 'none';
     document.getElementById('logout-button').style.display = 'none';
+    fetchPosts();
+    connectWebSocket();
 }
 
 function showProfilePage() {
@@ -76,11 +77,6 @@ function showProfilePage() {
     document.getElementById('sidebar').style.display = 'block';
 }
 
-function showPostsPage() {
-    hideAllPages();
-    document.getElementById('posts-page').style.display = 'block';
-    document.getElementById('sidebar').style.display = 'block';
-}
 
 function showCreatePostPage() {
     hideAllPages();

@@ -26,11 +26,11 @@ document.getElementById('create-post-form').addEventListener('submit', async (e)
 
         const result = await response.json();
         alert('Post created successfully!');
-        navigateTo('/posts');
+       
         document.getElementById('post-title').value = '';
         document.getElementById('post-content').value = '';
         document.querySelectorAll('input[name="categories"]').forEach(checkbox => checkbox.checked = false);
-        
+        window.location.href = '/home';
         // window.location.pathname = 'posts';
     } catch (error) {
         console.error('Error:', error);

@@ -8,15 +8,41 @@ import (
 
 	"github.com/gorilla/websocket"
 )
+var (
+	clients = make(map[*websocket.Conn]bool)
+)
+
+func BroadcastMessages() {
+	for {
+		msg := <-messageChannel
+
+		err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content)
+		if err != nil {
+			log.Printf("Error saving message: %v", err)
+			continue
+		}
+
+	
+		for client := range clients {
+			err := client.WriteJSON(msg)
+			if err != nil {
+				log.Printf("Error broadcasting message: %v", err)
+				client.Close()
+				delete(clients, client)
+			}
+		}
+	}
+}
 
 func HandleConnection(conn *websocket.Conn) {
 	defer conn.Close()
+	
+	clients[conn] = true
 
 	for {
 		var msg models.Chat
 		if err := conn.ReadJSON(&msg); err != nil {
-			errorMsg := map[string]string{"message": "Please select a user to send your message"}
-			conn.WriteJSON(errorMsg)
+			delete(clients, conn)
 			return
 		}
 		messageChannel <- msg
@@ -25,7 +51,7 @@ func HandleConnection(conn *websocket.Conn) {
 
 func List(conn *websocket.Conn) {
 
-	 query := `SELECT id, nickname FROM users ORDER BY LOWER(nickname) ASC`
+	query := `SELECT id, nickname FROM users ORDER BY LOWER(nickname) ASC`
 	rows, err := database.DBInstance.DB.Query(query)
 
 	if err != nil {
@@ -65,7 +91,7 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		return true // For development. Add proper origin checking in production
+		return true 
 	},
 }
 
@@ -75,10 +101,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error upgrading to websocket: %v", err)
 		return
 	}
-	
 
 	List(conn)
-	
-	
+
 	HandleConnection(conn)
 }

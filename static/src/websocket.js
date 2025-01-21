@@ -1,12 +1,10 @@
 let selectedUser = '';
 const chatContainer = document.getElementById('chat-container');
 let isPageRefreshing = false;
-
 // Detect page refresh or close
 window.addEventListener('beforeunload', () => {
     isPageRefreshing = true;
 });
-
 // Function to display messages
 function displayMessage(message, type) {
     const messageDiv = document.createElement('div');
@@ -18,15 +16,12 @@ function displayMessage(message, type) {
     chatContainer.appendChild(messageDiv);
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
-
 // Function to connect to WebSocket
 function connectWebSocket() {
-    const ws = new WebSocket('ws://localhost:8080/chat');
-
+    const ws = new WebSocket('ws://localhost:8080/ws');
     ws.onopen = function() {
         console.log('WebSocket connection established');
     };
-
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
         if (message.type === 'user-list') {
@@ -43,11 +38,9 @@ function connectWebSocket() {
             displayMessage(message, message.sender === document.getElementById('userList').getAttribute('data-current-user') ? 'sent' : 'received');
         }
     };
-
     ws.onerror = function(error) {
         console.error('WebSocket error:', error);
     };
-
     ws.onclose = function() {
      
         if (!isPageRefreshing) {
@@ -55,23 +48,19 @@ function connectWebSocket() {
             setTimeout(connectWebSocket, 300);
         }
     };
-
     return ws;
 }
-
 // Initialize WebSocket connection
 let ws = connectWebSocket();
-
 // Send message
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
     const content = messageInput.value.trim();
     
-    // if (!selectedUser) {
-    //     alert('Please select a user .');
-    //     return;
-    // }
-
+    if (!selectedUser) {
+        alert('Please select a user .');
+        return;
+    }
     if (!content) {
         alert('Please enter a message.');
         return;
@@ -89,7 +78,6 @@ document.getElementById('send').addEventListener('click', function() {
     displayMessage(message, 'sent');
     messageInput.value = '';
 });
-
 // Select user and load chat history
 function selectUser(user) {
     selectedUser = user;
@@ -104,9 +92,9 @@ function selectUser(user) {
             chatContainer.innerHTML = '';
             messages.forEach(message => displayMessage(message, message.sender === document.getElementById('userList').getAttribute('data-current-user') ? 'sent' : 'received'));
         })
-        .catch(error => {
-            console.error('Error fetching chat history:', error);
-            alert('Failed to load chat history. Please try again.');
-        });
+        // .catch(error => {
+        //     console.error('Error fetching chat history:', error);
+        //     alert('Failed to load chat history. Please try again.');
+        // });
     document.getElementById('messageInput').placeholder = `Message ${user}`;
 }

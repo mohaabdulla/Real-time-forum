@@ -21,7 +21,7 @@ func StoreSession(sessionToken, email string) error {
 		return fmt.Errorf("failed to delete existing session: %v", err)
 	}
 
-	expirationTime := time.Now().Add(24 * time.Hour)
+	expirationTime := time.Now().Add(2 * time.Hour)
 	_, err = tx.Exec(
 		"INSERT INTO sessions (session_token, email, expires_at) VALUES (?, ?, ?)",
 		sessionToken, email, expirationTime,

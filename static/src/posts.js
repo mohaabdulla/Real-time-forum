@@ -2,56 +2,60 @@ function fetchPosts() {
     fetch('/posts-data', {
         method: 'POST',
         credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json'
+        }
     })
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error('Failed to fetch posts');
-            }
-            return response.json();
-        })
-        .then((posts) => {
-            const postsHTML = posts
-                .map(
-                    (post) => `
-                    <div class="post-card" id="post-${post.id}">
-                        <h3>${post.title}</h3>
-                        <p>${post.content}</p>
-                        <div class="post-meta">
-                            <p><strong>Author:</strong> ${post.NickNAme}</p>
-                            <p><strong>Posted:</strong> ${new Date(post.created_at).toLocaleDateString()}</p>
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error('Failed to fetch posts');
+        }
+        return response.json();
+    })
+    .then((posts) => {
+        const postsContainer = document.getElementById('posts-container');
+        const allPostsContainer = document.getElementById('all-posts-container');
+        const targetContainer = postsContainer || allPostsContainer;
+
+        const postsHTML = posts
+            .map((post) => `
+                <div class="post-card" id="post-${post.id}">
+                    <h3>${post.title}</h3>
+                    <p>${post.content}</p>
+                    <div class="post-meta">
+                        <p><strong>Author:</strong> ${post.NickNAme}</p>
+                        <p><strong>Posted:</strong> ${new Date(post.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <div class="post-categories">
+                        ${post.categories
+                            .map((category) => `<span class="category-tag">${category}</span>`)
+                            .join('')}
+                    </div>
+                    <div class="post-actions">
+                        <button onclick="toggleComments(${post.id})" class="view-comments-btn">
+                            View Comments
+                        </button>
+                    </div>
+                    <div id="comments-${post.id}" class="comments-section" style="display: none;">
+                        <div id="comments-list-${post.id}" class="comments-list">
+                            <p>Loading comments...</p>
                         </div>
-                        <div class="post-categories">
-                            ${post.categories
-                                .map((category) => `<span class="category-tag">${category}</span>`)
-                                .join('')}
-                        </div>
-                        <div class="post-actions">
-                            <button onclick="toggleComments(${post.id})" class="view-comments-btn">
-                                View Comments
-                            </button>
-                        </div>
-                        <div id="comments-${post.id}" class="comments-section" style="display: none;">
-                            <div id="comments-list-${post.id}" class="comments-list">
-                                <p>Loading comments...</p>
-                            </div>
-                            <div class="comment-form">
-                                <textarea id="comment-content-${post.id}" placeholder="Write your comment..."></textarea>
-                                <button onclick="submitComment(${post.id})" class="submit-comment-btn">Add Comment</button>
-                            </div>
+                        <div class="comment-form">
+                            <textarea id="comment-content-${post.id}" placeholder="Write your comment..."></textarea>
+                            <button onclick="submitComment(${post.id})" class="submit-comment-btn">Add Comment</button>
                         </div>
                     </div>
-                `
-                )
-                .join('');
+                </div>
+            `)
+            .join('');
 
-            document.getElementById('all-posts-container').innerHTML =
-                postsHTML || '<p>No posts available</p>';
-        })
-        .catch((error) => {
-            console.error('Error:', error);
-            document.getElementById('all-posts-container').innerHTML =
-                '<p>Error loading posts</p>';
-        });
+        targetContainer.innerHTML = postsHTML || '<p>No posts available</p>';
+    })
+    .catch((error) => {
+        console.error('Error:', error);
+        const targetContainer = document.getElementById('posts-container') || document.getElementById('all-posts-container');
+        targetContainer.innerHTML = '<p>Error loading posts</p>';
+    });
 }
 
 function toggleComments(postId) {

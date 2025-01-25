@@ -105,3 +105,15 @@ func StartSessionCleanup() {
         }
     }()
 }
+
+func GetUserByEmail(email string) (*models.User, bool) {
+    var user models.User
+    query := `SELECT id, nickname, email FROM users WHERE email = ?`
+    
+    err := DBInstance.DB.QueryRow(query, email).Scan(&user.ID, &user.Nickname, &user.Email)
+    if err != nil {
+        return nil, false
+    }
+    
+    return &user, true
+}

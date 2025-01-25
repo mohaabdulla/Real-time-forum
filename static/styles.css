@@ -59,15 +59,15 @@ body {
     flex: 1;
     gap: 20px;
     margin-top: 20px;
-    height: calc(100vh - 160px); /* Adjust height to fit sidebar */
+    height: calc(100vh - 160px); 
 }
 .users-sidebar {
-    width: 40%; /* 40% of the sidebar width */
+    width: 30%; 
     background-color: #34495e;
     border-radius: 8px;
     padding: 10px;
-    height: 100%; /* Take full height of parent */
-    overflow-y: auto; /* Make it scrollable */
+    height: 100%;
+    overflow-y: auto; 
 }
 
 .users-sidebar h3 {
@@ -96,7 +96,7 @@ body {
     width: 60%;
     display: flex;
     flex-direction: column;
-    height: 100%; 
+    height: 70%; 
 }
 
 .chat-main {
@@ -106,7 +106,7 @@ body {
     background-color: #34495e;
     border-radius: 8px;
     padding: 10px;
-    height: 100%; 
+    height: 70%; 
 }
 
 #chat-container {

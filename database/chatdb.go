@@ -1,8 +1,10 @@
 package RealTimeForum
 
 import (
+	"errors"
 	"fmt"
 	"log"
+
 	models "real-time-forum/models"
 )
 
@@ -39,26 +41,28 @@ func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
 	return messages, nil
 }
 
-func SaveMessage(senderNickname, receiverNickname, content string) error {
+func SaveMessage(senderEmail, receiverEmail, content string) error {
+	// Get user IDs first
 	query := `
-        INSERT INTO messages (content, sender_id, receiver_id, created_at)
-        SELECT ?, sender.id, receiver.id, CURRENT_TIMESTAMP
-        FROM users AS sender, users AS receiver
-        WHERE sender.email = ? AND receiver.email = ?
-    `
-	result, err := DBInstance.DB.Exec(query, content, senderNickname, receiverNickname)
+		INSERT INTO messages (sender_id, receiver_id, content, created_at)
+		SELECT 
+			(SELECT id FROM users WHERE email = ?),
+			(SELECT id FROM users WHERE email = ?),
+			?,
+			CURRENT_TIMESTAMP
+		WHERE EXISTS (SELECT 1 FROM users WHERE email = ?)
+		AND EXISTS (SELECT 1 FROM users WHERE email = ?)
+	`
+
+	result, err := DBInstance.DB.Exec(query, senderEmail, receiverEmail, content, senderEmail, receiverEmail)
 	if err != nil {
-		return fmt.Errorf("error saving message: %v", err)
+		return err
 	}
 
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("error checking rows affected: %v", err)
-	}
-	if rowsAffected == 0 {
-		return fmt.Errorf("no sender or receiver found with the provided emails")
+	rows, err := result.RowsAffected()
+	if rows == 0 {
+		return errors.New("no sender or receiver found with the provided emails")
 	}
 
-	log.Printf("Message saved successfully from %s to %s", senderNickname, receiverNickname)
-	return nil
+	return err
 }

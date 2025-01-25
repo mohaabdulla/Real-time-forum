@@ -34,7 +34,7 @@ func BroadcastMessages() {
 	}
 }
 
-func HandleConnection(conn *websocket.Conn) {
+func HandleConnection(conn *websocket.Conn , r *http.Request) {
 	defer conn.Close()
 	clients[conn] = true
 	currentUser := GetUserEmailFromContext(r)
@@ -115,5 +115,5 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	List(conn)
-	HandleConnection(conn)
+	HandleConnection(conn, r)
 }

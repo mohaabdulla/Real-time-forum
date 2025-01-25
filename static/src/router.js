@@ -68,7 +68,7 @@ function showHomePage() {
     document.getElementById('showRegister').style.display = 'none';
     document.getElementById('logout-button').style.display = 'none';
     fetchPosts();
-    connectWebSocket();
+    
 }
 
 function showProfilePage() {

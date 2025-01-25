@@ -1,59 +1,91 @@
 package handlers
 
 import (
-	"encoding/json"
-	"net/http"
-	database "real-time-forum/database"
-	models "real-time-forum/models"
+    "encoding/json"
+    "net/http"
+    database "real-time-forum/database"
+    models "real-time-forum/models"
 )
 
-func GetChatHistory(w http.ResponseWriter, r *http.Request) {
-	currentUser := GetUserEmailFromContext(r)
-	otherUser := r.URL.Query().Get("user")
-
-	messages, err := database.GetChatHistory(currentUser, otherUser)
-	if err != nil {
-		http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(messages)
+type MessageRequest struct {
+    Content string `json:"content"`
 }
 
 var (
-	messageChannel = make(chan models.Chat)
+    messageChannel = make(chan models.Chat)
 )
 
+func GetChatHistory(w http.ResponseWriter, r *http.Request) {
+    if r.Method != http.MethodGet {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
+
+    otherUser := r.URL.Query().Get("user")
+    if otherUser == "" {
+        http.Error(w, "Invalid user parameter", http.StatusBadRequest)
+        return
+    }
+
+    currentUser := GetUserEmailFromContext(r)
+    if currentUser == "" {
+        http.Error(w, "User not authenticated", http.StatusUnauthorized)
+        return
+    }
+
+    messages, err := database.GetChatHistory(currentUser, otherUser)
+    if err != nil {
+        http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
+        return
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(messages)
+}
+
 func MessageHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	currentUser := GetUserEmailFromContext(r)
-	otherUser := r.URL.Query().Get("user")
-	content := r.FormValue("content")
+    if r.Method != http.MethodPost {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
 
-	err := database.SaveMessage(currentUser, otherUser, content)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{"message": "Failed to save message"})
-		return
-	}
+    var req MessageRequest
+    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+        http.Error(w, "Invalid request payload", http.StatusBadRequest)
+        return
+    }
 
-	msg := models.Chat{
-		Sender:   currentUser,
-		Receiver: otherUser,
-		Content:  content,
-	}
+    currentUser := GetUserEmailFromContext(r)
+    if currentUser == "" {
+        http.Error(w, "User not authenticated", http.StatusUnauthorized)
+        return
+    }
 
-	if receiver, ok := users[otherUser]; ok {
-		if err := receiver.Conn.WriteJSON(msg); err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
-			json.NewEncoder(w).Encode(map[string]string{"message": "Failed to send message"})
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode(map[string]string{"message": "Message sent successfully"})
-	} else {
-		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(map[string]string{"message": "Receiver not found"})
-	}
+    otherUser := r.URL.Query().Get("user")
+    if otherUser == "" {
+        http.Error(w, "Invalid user parameter", http.StatusBadRequest)
+        return
+    }
+
+    err := database.SaveMessage(currentUser, otherUser, req.Content)
+    if err != nil {
+        http.Error(w, "Failed to save message", http.StatusInternalServerError)
+        return
+    }
+
+    msg := models.Chat{
+        Sender:   currentUser,
+        Receiver: otherUser,
+        Content:  req.Content,
+    }
+
+    if receiver, ok := users[otherUser]; ok {
+        if err := receiver.Conn.WriteJSON(msg); err != nil {
+            http.Error(w, "Failed to send message", http.StatusInternalServerError)
+            return
+        }
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 }

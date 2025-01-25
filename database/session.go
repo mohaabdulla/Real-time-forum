@@ -16,6 +16,12 @@ func StoreSession(sessionToken, email string) error {
 	}
 	defer tx.Rollback()
 
+	_, err = tx.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
+	if err != nil {
+		return fmt.Errorf("failed to delete expired sessions: %v", err)
+	}
+
+
 	_, err = tx.Exec("DELETE FROM sessions WHERE email = ?", email)
 	if err != nil {
 		return fmt.Errorf("failed to delete existing session: %v", err)
@@ -37,6 +43,7 @@ func StoreSession(sessionToken, email string) error {
 }
 
 func GetUserBySessionToken(sessionToken string) (string, bool) {
+	DBInstance.DB.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
 	var email string
 	err := DBInstance.DB.QueryRow(
 		"SELECT email FROM sessions WHERE session_token = ?",
@@ -88,4 +95,13 @@ func CheckActiveSession(email string) (string, error) {
 		return "", err
 	}
 	return sessionToken, nil
+}
+
+func StartSessionCleanup() {
+    ticker := time.NewTicker(12 * time.Hour)
+    go func() {
+        for range ticker.C {
+            DBInstance.DB.Exec("DELETE FROM sessions WHERE expires_at < ?", time.Now())
+        }
+    }()
 }

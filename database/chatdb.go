@@ -31,7 +31,6 @@ func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
 		messages = append(messages, msg)
 	}
 
-
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("error iterating over chat history rows: %v", err)
 	}
@@ -40,14 +39,14 @@ func GetChatHistory(user1, user2 string) ([]models.Chat, error) {
 	return messages, nil
 }
 
-func SaveMessage(senderEmail, receiverEmail, content string) error {
+func SaveMessage(senderNickname, receiverNickname, content string) error {
 	query := `
         INSERT INTO messages (content, sender_id, receiver_id, created_at)
         SELECT ?, sender.id, receiver.id, CURRENT_TIMESTAMP
         FROM users AS sender, users AS receiver
         WHERE sender.email = ? AND receiver.email = ?
     `
-	result, err := DBInstance.DB.Exec(query, content, senderEmail, receiverEmail)
+	result, err := DBInstance.DB.Exec(query, content, senderNickname, receiverNickname)
 	if err != nil {
 		return fmt.Errorf("error saving message: %v", err)
 	}
@@ -60,6 +59,6 @@ func SaveMessage(senderEmail, receiverEmail, content string) error {
 		return fmt.Errorf("no sender or receiver found with the provided emails")
 	}
 
-	log.Printf("Message saved successfully from %s to %s", senderEmail, receiverEmail)
+	log.Printf("Message saved successfully from %s to %s", senderNickname, receiverNickname)
 	return nil
 }

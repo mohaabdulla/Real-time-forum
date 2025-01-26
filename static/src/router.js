@@ -50,6 +50,7 @@ function showLoginPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
     document.getElementById('login-form-container').style.display = 'block';
+    document.getElementById('register-form-container').style.display = 'none';
     document.getElementById('sidebar').style.display = 'none';
 }
 
@@ -57,6 +58,7 @@ function showRegisterPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
     document.getElementById('register-form-container').style.display = 'block';
+    document.getElementById('login-form-container').style.display = 'none';
     document.getElementById('sidebar').style.display = 'none';
 }
 

@@ -112,20 +112,27 @@ function selectUser(user) {
     selectedUser = user;
     const currentUser = document.getElementById('userList').getAttribute('data-current-user');
     
+    chatContainer.innerHTML = '';
     
-    fetch(`/api/chat-history?user1=${currentUser}&user2=${user}`)
+    fetch(`/chat/history?user=${user}`, {
+        credentials: 'include'  // Include credentials for authentication
+    })
         .then(response => {
             if (!response.ok) {
-                throw new Error('Failed to fetch chat history');
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
             return response.json();
         })
         .then(messages => {
             messages.forEach(message => {
                 const messageType = message.sender === currentUser ? 'sent' : 'received';
-                displayMessage(message, messageType); 
+                displayMessage(message, messageType);
             });
         })
- 
+        .catch(error => {
+            console.error('Error fetching chat history:', error);
+        });
+
     document.getElementById('messageInput').placeholder = `Message ${user}`;
 }
+

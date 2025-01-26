@@ -36,7 +36,7 @@ func main() {
 	http.HandleFunc("/comments/", handlers.GetCommentsHandler)
 	http.HandleFunc("/check-auth", handlers.AuthMiddleware(handlers.CheckAuthHandler))
 	http.HandleFunc("/ws", handlers.AuthMiddleware(handlers.HandleWebSocket))
-	http.HandleFunc("/chat/history", handlers.GetChatHistory)
+	http.HandleFunc("/chat/history", handlers.AuthMiddleware(handlers.GetChatHistory))
 
 	fmt.Println("Server is running on http://localhost:8080")
 	err = http.ListenAndServe(":8080", nil)

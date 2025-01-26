@@ -20,6 +20,16 @@ func CheckAuthHandler(w http.ResponseWriter, r *http.Request) {
         return
     }
 
+    user, exists := database.GetUserByEmail(email)
+    if !exists {
+        http.Error(w, "User not found", http.StatusUnauthorized)
+        return
+    }
+
     w.WriteHeader(http.StatusOK)
-    json.NewEncoder(w).Encode(map[string]string{"email": email})
+    json.NewEncoder(w).Encode(map[string]interface{}{
+        "email": email,
+        "nickname": user.Nickname,
+        "authenticated": true,
+    })
 }

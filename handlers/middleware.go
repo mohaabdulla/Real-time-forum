@@ -15,37 +15,39 @@ func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
     return func(w http.ResponseWriter, r *http.Request) {
         w.Header().Set("Content-Type", "application/json")
 
-        // Skip session check for login and register endpoints
-        if r.URL.Path == "/login" || r.URL.Path == "/register" {
+        // Public routes that don't require authentication
+        publicRoutes := map[string]bool{
+            "/login":    true,
+            "/register": true,
+            "/":        true,
+        }
+
+        if publicRoutes[r.URL.Path] {
             next.ServeHTTP(w, r)
             return
         }
 
-        // Get session cookie
         cookie, err := cookies.GetSessionCookie(r)
         if err != nil {
             w.WriteHeader(http.StatusUnauthorized)
-            json.NewEncoder(w).Encode(map[string]string{"message": "No session found"})
+            json.NewEncoder(w).Encode(map[string]string{"message": "No session found", "redirect": "/"})
             return
         }
 
-        // Validate session token
         email, valid := database.GetUserBySessionToken(cookie.Value)
         if !valid {
             w.WriteHeader(http.StatusUnauthorized)
-            json.NewEncoder(w).Encode(map[string]string{"message": "Invalid session"})
+            json.NewEncoder(w).Encode(map[string]string{"message": "Invalid session", "redirect": "/"})
             return
         }
 
-        // Check if session is still active
         sessionToken, err := database.CheckActiveSession(email)
         if err != nil || sessionToken == "" {
             w.WriteHeader(http.StatusUnauthorized)
-            json.NewEncoder(w).Encode(map[string]string{"message": "Session expired"})
+            json.NewEncoder(w).Encode(map[string]string{"message": "Session expired", "redirect": "/"})
             return
         }
 
-        // Add user email to request context
         ctx := context.WithValue(r.Context(), UserEmailKey, email)
         r = r.WithContext(ctx)
 
@@ -53,10 +55,35 @@ func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
     }
 }
 
-// Helper function to get user email from context
 func GetUserEmailFromContext(r *http.Request) string {
     if email, ok := r.Context().Value(UserEmailKey).(string); ok {
         return email
     }
     return ""
+}
+
+func RouteProtectionMiddleware(next http.HandlerFunc) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+        // Allow direct access to root path
+        if r.URL.Path == "/" {
+            next.ServeHTTP(w, r)
+            return
+        }
+
+        // Check for session cookie
+        cookie, err := cookies.GetSessionCookie(r)
+        if err != nil {
+            http.Redirect(w, r, "/", http.StatusSeeOther)
+            return
+        }
+
+        // Validate session
+        email, valid := database.GetUserBySessionToken(cookie.Value)
+        if !valid || email == "" {
+            http.Redirect(w, r, "/", http.StatusSeeOther)
+            return
+        }
+
+        next.ServeHTTP(w, r)
+    }
 }

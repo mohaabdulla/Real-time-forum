@@ -73,7 +73,7 @@ func GetPostsByCategories(selectedCategories []string) ([]models.Post, error) {
 	for rows.Next() {
 		var p models.Post
 		var categoriesString string
-		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickNAme, &p.CreatedAt, &categoriesString)
+		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickName, &p.CreatedAt, &categoriesString)
 		if err != nil {
 			return nil, err
 		}

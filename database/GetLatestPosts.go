@@ -27,8 +27,7 @@ func GetLatestPosts() ([]models.Post, error) {
 	for rows.Next() {
 		var p models.Post
 		var categories string
-		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickNAme, &p.CreatedAt, &categories)
-
+		err := rows.Scan(&p.ID, &p.Title, &p.Content, &p.NickName, &p.CreatedAt, &categories)
 		if err != nil {
 			return nil, err
 		}

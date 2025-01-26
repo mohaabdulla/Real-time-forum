@@ -23,7 +23,7 @@ function fetchPosts() {
                     <h3>${post.title}</h3>
                     <p>${post.content}</p>
                     <div class="post-meta">
-                        <p><strong>Author:</strong> ${post.NickNAme}</p>
+                        <p><strong>Author:</strong> ${post.nickname}</p>
                         <p><strong>Posted:</strong> ${new Date(post.created_at).toLocaleDateString()}</p>
                     </div>
                     <div class="post-categories">

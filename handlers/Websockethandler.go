@@ -34,7 +34,7 @@ func BroadcastMessages() {
 	}
 }
 
-func HandleConnection(conn *websocket.Conn , r *http.Request) {
+func HandleConnection(conn *websocket.Conn, r *http.Request) {
 	defer conn.Close()
 	clients[conn] = true
 	currentUser := GetUserEmailFromContext(r)
@@ -46,23 +46,25 @@ func HandleConnection(conn *websocket.Conn , r *http.Request) {
 			return
 		}
 
-		msg.Sender = currentUser
+		if msg.Type == "chat-message" {
+			msg.Sender = currentUser
 
-		log.Printf("Message before save: Sender=%s, Receiver=%s, Content=%s",
-			msg.Sender, msg.Receiver, msg.Content)
+			log.Printf("Message before save: Sender=%s, Receiver=%s, Content=%s",
+				msg.Sender, msg.Receiver, msg.Content)
 
-		if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
-			log.Printf("Full database error: %v", err)
-			continue
-		}
+			if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
+				log.Printf("Full database error: %v", err)
+				continue
+			}
 
-		log.Printf("Message saved successfully")
+			log.Printf("Message saved successfully")
 
-		// Broadcast to clients
-		for client := range clients {
-			if err := client.WriteJSON(msg); err != nil {
-				client.Close()
-				delete(clients, client)
+			// Broadcast to clients
+			for client := range clients {
+				if err := client.WriteJSON(msg); err != nil {
+					client.Close()
+					delete(clients, client)
+				}
 			}
 		}
 	}

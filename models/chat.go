@@ -7,4 +7,5 @@ type Chat struct {
     Content   string `json:"content"`
     Time      string `json:"time"`
     IsRead    bool   `json:"is_read"`
+    Type     string    `json:"type"`
 }

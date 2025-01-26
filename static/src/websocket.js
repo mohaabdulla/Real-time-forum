@@ -82,23 +82,18 @@ document.getElementById('send').addEventListener('click', function() {
     const content = messageInput.value.trim();
     
 
-    if (!selectedUser) {
-        alert('Please select a user.');
-        return;
-    }
-
-    if (!content) {
-        alert('Please enter a message.');
+    if (!selectedUser || !content) {
+        alert('Please select a user and enter a message.');
         return;
     }
     
     const currentUser = document.getElementById('userList').getAttribute('data-current-user');
     const message = {
+        type: 'chat-message',
         sender: currentUser,
         receiver: selectedUser,
         content: content,
         time: new Date().toISOString(),
-        type: 'chat-message'
     };
     
 
@@ -109,14 +104,18 @@ document.getElementById('send').addEventListener('click', function() {
 
 
 function selectUser(user) {
-    selectedUser = user;
-    const currentUser = document.getElementById('userList').getAttribute('data-current-user');
-    
-    chatContainer.innerHTML = '';
-    
-    fetch(`/chat/history?user=${user}`, {
-        credentials: 'include'  // Include credentials for authentication
+    fetch(`/api/user-email?nickname=${user}`, {
+        credentials: 'include'
     })
+    .then(response => response.json())
+    .then(data => {
+        selectedUser = data.email;
+        const currentUser = document.getElementById('userList').getAttribute('data-current-user');
+        chatContainer.innerHTML = '';
+        
+        fetch(`/chat/history?user=${selectedUser}`, {
+            credentials: 'include'  
+        })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -133,6 +132,8 @@ function selectUser(user) {
             console.error('Error fetching chat history:', error);
         });
 
-    document.getElementById('messageInput').placeholder = `Message ${user}`;
+        document.getElementById('messageInput').placeholder = `Message ${user}`;
+    });
 }
+
 

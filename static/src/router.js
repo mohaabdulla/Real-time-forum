@@ -42,6 +42,7 @@ function showLoginRegisterPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
     document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('right-sidebar').style.display = 'none';
     document.getElementById('showLogin').style.display = 'block';
     document.getElementById('showRegister').style.display = 'block';
 }
@@ -52,6 +53,7 @@ function showLoginPage() {
     document.getElementById('login-form-container').style.display = 'block';
     document.getElementById('register-form-container').style.display = 'none';
     document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('right-sidebar').style.display = 'none';
 }
 
 function showRegisterPage() {
@@ -60,12 +62,15 @@ function showRegisterPage() {
     document.getElementById('register-form-container').style.display = 'block';
     document.getElementById('login-form-container').style.display = 'none';
     document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('right-sidebar').style.display = 'none';
+
 }
 
 function showHomePage() {
     hideAllPages();
     document.getElementById('home-page').style.display = 'block';
     document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('right-sidebar').style.display = 'block';
     document.getElementById('showLogin').style.display = 'none';
     document.getElementById('showRegister').style.display = 'none';
     document.getElementById('logout-button').style.display = 'none';
@@ -77,6 +82,8 @@ function showProfilePage() {
     hideAllPages();
     document.getElementById('profile-page').style.display = 'block';
     document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('right-sidebar').style.display = 'block';
+
 }
 
 
@@ -84,12 +91,15 @@ function showCreatePostPage() {
     hideAllPages();
     document.getElementById('create-post-page').style.display = 'block';
     document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('right-sidebar').style.display = 'block';
+
 }
 
 function showChatPage() {
     hideAllPages();
     document.getElementById('chat-page').style.display = 'block';
     document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('right-sidebar').style.display = 'block';
 }
 
 function router() {

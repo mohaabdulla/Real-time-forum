@@ -147,5 +147,7 @@ function showPostsPage() {
     hideAllPages();
     document.getElementById('posts-page').style.display = 'block';
     document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('right-sidebar').style.display = 'none';
+
     fetchPosts();
 }

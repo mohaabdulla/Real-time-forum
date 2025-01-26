@@ -12,6 +12,8 @@ function handleLogout() {
             sessionStorage.clear();
             
             document.getElementById('sidebar').style.display = 'none';
+            document.getElementById('right-sidebar').style.display = 'none';
+
             document.getElementById('logout-button').style.display = 'none';
             
             document.getElementById('showLogin').style.display = 'block';

@@ -17,7 +17,9 @@
                     <li><a href="#" data-page="logout">Logout</a></li>
                 </ul>
             </nav>
-           
+        </div>
+
+        <div class="right-sidebar" id="right-sidebar" style="display: none;">
             <div class="sidebar-content">
                 <div class="users-sidebar">
                     <h3>Online Users</h3>
@@ -35,16 +37,13 @@
             </div>
         </div>
 
-    
         <div class="container no-sidebar" id="main-container">
-         
             <div class="auth-buttons">
                 <button id="showLogin">Login</button>
                 <button id="showRegister">Register</button>
                 <button id="logout-button" style="display: none;">Logout</button>
             </div>
 
-          
             <div id="home-page" style="display: none;">
                 <div class="home-container">
                     <div class="posts-side">
@@ -55,13 +54,11 @@
                 </div>
             </div>
 
-            
             <div id="profile-page" style="display: none;">
                 <h2>Profile</h2>
                 <div id="user-profile"></div>
             </div>
 
-  
             <div id="create-post-page" style="display: none;">
                 <h2>Create New Post</h2>
                 <form id="create-post-form">
@@ -79,11 +76,9 @@
                 </form>
             </div>
 
-          
             <div class="login-register-container" id="loginRegisterContainer" style="display: none;">
                 <h1>Welcome to Real Time Forum</h1>
                 <div class="form-container">
-                   
                     <div id="login-form-container" style="display: none;">
                         <h1>Welcome Back!</h1>
                         <form id="login-form">
@@ -98,7 +93,6 @@
                         </form>
                     </div>
 
-                    
                     <div id="register-form-container" style="display: none;">
                         <h1>Create Account</h1>
                         <form id="register-form">
@@ -134,7 +128,6 @@
         </div>
     </div>
 
- 
     <script src="/static/src/auth.js"></script>
     <script src="/static/src/login.js"></script>
     <script src="/static/src/register.js"></script>

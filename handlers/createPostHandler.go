@@ -19,6 +19,10 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len(post.Categories) == 0 {
+        http.Error(w, "At least one category must be selected", http.StatusBadRequest)
+        return
+    }
 	email := GetUserEmailFromContext(r)
 	if email == "" {
 		http.Error(w, "User not authenticated", http.StatusUnauthorized)

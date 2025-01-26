@@ -6,57 +6,52 @@ function fetchPosts() {
             'Content-Type': 'application/json'
         }
     })
-    .then((response) => {
-        if (!response.ok) {
-            throw new Error('Failed to fetch posts');
-        }
-        return response.json();
-    })
-    .then((posts) => {
-        const postsContainer = document.getElementById('posts-container');
-        const allPostsContainer = document.getElementById('all-posts-container');
-        const targetContainer = postsContainer || allPostsContainer;
-
-        const postsHTML = posts
-            .map((post) => `
-                <div class="post-card" id="post-${post.id}">
-                    <h3>${post.title}</h3>
-                    <p>${post.content}</p>
-                    <div class="post-meta">
-                        <p><strong>Author:</strong> ${post.nickname}</p>
-                        <p><strong>Posted:</strong> ${new Date(post.created_at).toLocaleDateString()}</p>
+    .then(response => response.json())
+    .then(posts => {
+        const targetContainer = document.getElementById('all-posts-container');
+        const postsHTML = posts.map(post => `
+            <div class="post-card">
+                <h3>${post.title}</h3>
+                <div class="post-content">${post.content}</div>
+                <div class="post-meta">
+                    <div class="author">
+                        <strong>Posted by:</strong> ${post.nickname}
                     </div>
-                    <div class="post-categories">
-                        ${post.categories
-                            .map((category) => `<span class="category-tag">${category}</span>`)
-                            .join('')}
-                    </div>
-                    <div class="post-actions">
-                        <button onclick="toggleComments(${post.id})" class="view-comments-btn">
-                            View Comments
-                        </button>
-                    </div>
-                    <div id="comments-${post.id}" class="comments-section" style="display: none;">
-                        <div id="comments-list-${post.id}" class="comments-list">
-                            <p>Loading comments...</p>
-                        </div>
-                        <div class="comment-form">
-                            <textarea id="comment-content-${post.id}" placeholder="Write your comment..."></textarea>
-                            <button onclick="submitComment(${post.id})" class="submit-comment-btn">Add Comment</button>
-                        </div>
+                    <div class="date">
+                        ${new Date(post.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        })}
                     </div>
                 </div>
-            `)
-            .join('');
+                <div class="post-categories">
+                    ${post.categories.map(category => 
+                        `<span class="category-tag">${category}</span>`
+                    ).join('')}
+                </div>
+                <button onclick="toggleComments(${post.id})" class="view-comments-btn">
+                    View Comments
+                </button>
+                <div id="comments-${post.id}" class="comments-section" style="display: none;">
+                    <div id="comments-list-${post.id}" class="comments-list"></div>
+                    <div class="comment-form">
+                        <textarea 
+                            id="comment-content-${post.id}" 
+                            placeholder="Share your thoughts..."
+                        ></textarea>
+                        <button onclick="submitComment(${post.id})" class="submit-comment-btn">
+                            Post Comment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
 
         targetContainer.innerHTML = postsHTML || '<p>No posts available</p>';
-    })
-    .catch((error) => {
-        console.error('Error:', error);
-        const targetContainer = document.getElementById('posts-container') || document.getElementById('all-posts-container');
-        targetContainer.innerHTML = '<p>Error loading posts</p>';
     });
 }
+
 
 function toggleComments(postId) {
     const commentsSection = document.getElementById(`comments-${postId}`);

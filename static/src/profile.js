@@ -10,14 +10,33 @@ function profile() {
         return response.json();
     })
     .then(profile => {
+        const initials = `${profile.firstName[0]}${profile.lastName[0]}`;
         const profileHTML = `
             <div class="profile-card">
-                <h3>${profile.firstName} ${profile.lastName}</h3>
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        ${initials}
+                    </div>
+                    <h2>${profile.firstName} ${profile.lastName}</h2>
+                    <div class="profile-subtitle">@${profile.nickname}</div>
+                </div>
                 <div class="profile-info">
-                    <p><strong>Nickname:</strong> ${profile.nickname}</p>
-                    <p><strong>Email:</strong> ${profile.email}</p>
-                    <p><strong>Age:</strong> ${profile.age}</p>
-                    <p><strong>Gender:</strong> ${profile.gender}</p>
+                    <div class="profile-info-item">
+                        <span class="profile-info-label">Nickname</span>
+                        <span class="profile-info-value">${profile.nickname}</span>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="profile-info-label">Email</span>
+                        <span class="profile-info-value">${profile.email}</span>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="profile-info-label">Age</span>
+                        <span class="profile-info-value">${profile.age} years</span>
+                    </div>
+                    <div class="profile-info-item">
+                        <span class="profile-info-label">Gender</span>
+                        <span class="profile-info-value">${profile.gender}</span>
+                    </div>
                 </div>
             </div>
         `;

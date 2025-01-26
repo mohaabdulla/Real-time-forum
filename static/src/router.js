@@ -21,8 +21,8 @@ const Routes = {
     '/home': showHomePage,
     '/profile': showProfilePage,
     '/create-post': showCreatePostPage,
-    '/chat': showChatPage
-};
+    '/chat': showChatPage  
+};;
 function hideAllPages() {
     const pages = [
         'loginRegisterContainer',
@@ -36,6 +36,12 @@ function hideAllPages() {
         const element = document.getElementById(page);
         if (element) element.style.display = 'none';
     });
+}
+
+function showChatPage() {
+    hideAllPages();
+    document.getElementById('chat-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'block';
 }
 
 function showLoginRegisterPage() {

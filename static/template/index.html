@@ -25,15 +25,6 @@
                     <h3>Online Users</h3>
                     <ul id="userList" class="user-list"></ul>
                 </div>
-                <div class="chat-layout">
-                    <div class="chat-main">
-                        <div id="chat-container"></div>
-                        <div class="chat-input">
-                            <input type="text" id="messageInput" placeholder="Type your message">
-                            <button id="send">Send</button>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -59,6 +50,18 @@
                 <div id="user-profile"></div>
             </div>
 
+            <div id="chat-page" style="display: none;">
+                <div class="chat-layout">
+                    <div class="chat-main">
+                        <div id="chat-container"></div>
+                        <div class="chat-input">
+                            <input type="text" id="messageInput" placeholder="Type your message">
+                            <button id="send">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
             <div id="create-post-page" style="display: none;">
                 <h2>Create New Post</h2>
                 <form id="create-post-form">

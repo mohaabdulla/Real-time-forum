@@ -110,6 +110,9 @@ function selectUser(user) {
         const currentUser = document.getElementById('userList').getAttribute('data-current-user');
         chatContainer.innerHTML = '';
         
+        history.pushState({}, '', '/chat');
+        router();
+        
         fetch(`/chat/history?user=${selectedUser}`, {
             credentials: 'include'  
         })
@@ -132,5 +135,6 @@ function selectUser(user) {
         document.getElementById('messageInput').placeholder = `Message ${user}`;
     });
 }
+
 
 

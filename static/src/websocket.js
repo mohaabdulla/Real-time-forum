@@ -81,26 +81,23 @@ document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
     const content = messageInput.value.trim();
     
-
     if (!selectedUser || !content) {
         alert('Please select a user and enter a message.');
         return;
     }
     
-    const currentUser = document.getElementById('userList').getAttribute('data-current-user');
     const message = {
         type: 'chat-message',
-        sender: currentUser,
         receiver: selectedUser,
         content: content,
         time: new Date().toISOString(),
     };
-    
 
     ws.send(JSON.stringify(message));
-    displayMessage(message, 'sent'); 
-    messageInput.value = ''; 
+    displayMessage(message, 'sent');
+    messageInput.value = '';
 });
+
 
 
 function selectUser(user) {

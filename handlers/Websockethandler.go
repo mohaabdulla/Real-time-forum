@@ -1,77 +1,93 @@
 package handlers
 
 import (
-    "log"
-    "net/http"
-    database "real-time-forum/database"
-    models "real-time-forum/models"
-    "github.com/gorilla/websocket"
+	"log"
+	"net/http"
+	database "real-time-forum/database"
+	models "real-time-forum/models"
+	"time"
+
+	"github.com/gorilla/websocket"
 )
 
 var (
-    clients = make(map[*websocket.Conn]bool)
+	clients = make(map[*websocket.Conn]bool)
 )
 
 func BroadcastMessages() {
-    for {
-        msg := <-messageChannel
-        err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content)
-        if err != nil {
-            log.Printf("Error saving message: %v", err)
-            continue
-        }
+	for {
+		msg := <-messageChannel
+		err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content)
+		if err != nil {
+			log.Printf("Error saving message: %v", err)
+			continue
+		}
 
-        for client := range clients {
-            err := client.WriteJSON(msg)
-            if err != nil {
-                log.Printf("Error broadcasting message: %v", err)
-                client.Close()
-                delete(clients, client)
-            }
-        }
-    }
+		for client := range clients {
+			err := client.WriteJSON(msg)
+			if err != nil {
+				log.Printf("Error broadcasting message: %v", err)
+				client.Close()
+				delete(clients, client)
+			}
+		}
+	}
 }
 
 func HandleConnection(conn *websocket.Conn, r *http.Request) {
-    defer conn.Close()
-    clients[conn] = true
-    currentUser := GetUserEmailFromContext(r)
-    
-    // Send initial user list
-    List(conn, currentUser)
+	defer conn.Close()
 
-    for {
-        var msg models.Chat
-        if err := conn.ReadJSON(&msg); err != nil {
-            log.Printf("Sender value: %s", msg.Sender)
-            delete(clients, conn)
-            return
-        }
+	currentUser := GetUserEmailFromContext(r)
 
-        if msg.Type == "chat-message" {
-            msg.Sender = currentUser
-            log.Printf("Message before save: Sender=%s, Receiver=%s, Content=%s",
-                msg.Sender, msg.Receiver, msg.Content)
+	// Register user connection
+	UserMutex.Lock()
+	users[currentUser] = models.User{
+		Email: currentUser,
+		Conn:  conn,
+	}
+	UserMutex.Unlock()
 
-            if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
-                log.Printf("Full database error: %v", err)
-                continue
-            }
+	// Clean up on disconnect
+	defer func() {
+		UserMutex.Lock()
+		delete(users, currentUser)
+		UserMutex.Unlock()
+	}()
 
-            log.Printf("Message saved successfully")
+	// Send initial user list
+	List(conn, currentUser)
 
-            for client := range clients {
-                if err := client.WriteJSON(msg); err != nil {
-                    client.Close()
-                    delete(clients, client)
-                }
-            }
-        }
-    }
+	for {
+		var msg models.Chat
+		if err := conn.ReadJSON(&msg); err != nil {
+			log.Printf("WebSocket read error: %v", err)
+			break
+		}
+
+		if msg.Type == "chat-message" {
+			msg.Sender = currentUser
+			msg.Time = time.Now().Format(time.RFC3339)
+
+			// Save message to database
+			if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
+				log.Printf("Error saving message: %v", err)
+				continue
+			}
+
+			// Send to receiver if online
+			UserMutex.Lock()
+			if receiver, exists := users[msg.Receiver]; exists {
+				if err := receiver.Conn.WriteJSON(msg); err != nil {
+					log.Printf("Error sending message to receiver: %v", err)
+				}
+			}
+			UserMutex.Unlock()
+		}
+	}
 }
 
 func List(conn *websocket.Conn, currentUser string) {
-    query := `
+	query := `
         WITH LastMessages AS (
             SELECT 
                 CASE 
@@ -90,49 +106,48 @@ func List(conn *websocket.Conn, currentUser string) {
         WHERE u.email != ?
         ORDER BY lm.last_message_time DESC NULLS LAST, LOWER(u.nickname) ASC
     `
-    
-    rows, err := database.DBInstance.DB.Query(query, currentUser, currentUser, currentUser, currentUser)
-    if err != nil {
-        log.Println("Error querying the database:", err)
-        return
-    }
-    defer rows.Close()
 
-    var usersList []string
-    for rows.Next() {
-        var nickname string
-        if err := rows.Scan(&nickname); err != nil {
-            log.Println("Error scanning row:", err)
-            continue
-        }
-        usersList = append(usersList, nickname)
-    }
+	rows, err := database.DBInstance.DB.Query(query, currentUser, currentUser, currentUser, currentUser)
+	if err != nil {
+		log.Println("Error querying the database:", err)
+		return
+	}
+	defer rows.Close()
 
-    err = conn.WriteJSON(map[string]interface{}{
-        "type": "user-list",
-        "users": usersList,
-    })
-    if err != nil {
-        log.Println("Error sending user list:", err)
-    }
+	var usersList []string
+	for rows.Next() {
+		var nickname string
+		if err := rows.Scan(&nickname); err != nil {
+			log.Println("Error scanning row:", err)
+			continue
+		}
+		usersList = append(usersList, nickname)
+	}
+
+	err = conn.WriteJSON(map[string]interface{}{
+		"type":  "user-list",
+		"users": usersList,
+	})
+	if err != nil {
+		log.Println("Error sending user list:", err)
+	}
 }
 
 var upgrader = websocket.Upgrader{
-    ReadBufferSize:  1024,
-    WriteBufferSize: 1024,
-    CheckOrigin: func(r *http.Request) bool {
-        return true
-    },
+	ReadBufferSize:  1024,
+	WriteBufferSize: 1024,
+	CheckOrigin: func(r *http.Request) bool {
+		return true
+	},
 }
 
 func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
-    conn, err := upgrader.Upgrade(w, r, nil)
-    if err != nil {
-        log.Printf("Error upgrading to websocket: %v", err)
-        return
-    }
-    currentUser := GetUserEmailFromContext(r)
-    List(conn, currentUser)
-    HandleConnection(conn, r)
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		log.Printf("Error upgrading to websocket: %v", err)
+		return
+	}
+	currentUser := GetUserEmailFromContext(r)
+	List(conn, currentUser)
+	HandleConnection(conn, r)
 }
-

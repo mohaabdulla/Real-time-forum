@@ -94,9 +94,13 @@ function connectWebSocket() {
             
             message.users.forEach(user => {
                 const li = document.createElement('li');
-                li.textContent = user;
+                // Use user.nickname since the server now sends an object
+                li.textContent = user.nickname;
                 li.classList.add('user-list-item');
-                li.onclick = () => selectUser(user);
+                if (user.isOnline) {
+                    li.classList.add('online');
+                }
+                li.onclick = () => selectUser(user.nickname, user.isOnline);
                 userList.appendChild(li);
             });
         } else if (message.type === 'chat-message') {

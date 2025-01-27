@@ -109,9 +109,32 @@ function showChatPage() {
 }
 
 function router() {
-    const path = window.location.pathname;
-    const route = Routes[path] || Routes['/'];
-    route();
+    fetch('/api/profile', {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            // If the user is logged in, go to /home
+            const path = window.location.pathname;
+            if (path === '/' || path === '/login' || path === '/register') {
+                navigateTo('/home');
+            } else {
+                const route = Routes[path] || Routes['/home'];
+                route();
+            }
+        } else {
+            // If the user is not logged in, go to login page
+            navigateTo('/');
+        }
+    })
+    .catch(() => {
+        // In case of error, redirect to login page
+        navigateTo('/');
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -8,6 +8,12 @@ import (
 )
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		// Redirect to home page
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -20,9 +26,9 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(post.Categories) == 0 {
-        http.Error(w, "At least one category must be selected", http.StatusBadRequest)
-        return
-    }
+		http.Error(w, "At least one category must be selected", http.StatusBadRequest)
+		return
+	}
 	email := GetUserEmailFromContext(r)
 	if email == "" {
 		http.Error(w, "User not authenticated", http.StatusUnauthorized)

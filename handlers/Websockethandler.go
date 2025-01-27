@@ -114,14 +114,29 @@ func List(conn *websocket.Conn, currentUser string) {
 	}
 	defer rows.Close()
 
-	var usersList []string
+	var usersList []map[string]interface{}
 	for rows.Next() {
 		var nickname string
 		if err := rows.Scan(&nickname); err != nil {
 			log.Println("Error scanning row:", err)
 			continue
 		}
-		usersList = append(usersList, nickname)
+		
+		// Check if user is online by looking up their email in the users map
+		var email string
+		err := database.DBInstance.DB.QueryRow("SELECT email FROM users WHERE nickname = ?", nickname).Scan(&email)
+		if err != nil {
+			continue
+		}
+		
+		UserMutex.Lock()
+		_, isOnline := users[email]
+		UserMutex.Unlock()
+		
+		usersList = append(usersList, map[string]interface{}{
+			"nickname": nickname,
+			"isOnline": isOnline,
+		})
 	}
 
 	err = conn.WriteJSON(map[string]interface{}{
@@ -132,6 +147,7 @@ func List(conn *websocket.Conn, currentUser string) {
 		log.Println("Error sending user list:", err)
 	}
 }
+
 
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,

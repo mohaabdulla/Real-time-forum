@@ -149,7 +149,12 @@ document.getElementById('send').addEventListener('click', function() {
     messageInput.value = '';
 });
 
-function selectUser(user) {
+function selectUser(user, isOnline) {
+    if (!isOnline) {
+        alert('This user is currently offline. You can only send messages to online users.');
+        return;
+    }
+    
     fetch(`/api/user-email?nickname=${user}`, {
         credentials: 'include'
     })

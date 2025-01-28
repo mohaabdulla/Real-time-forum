@@ -118,24 +118,23 @@ function router() {
     })
     .then(response => {
         if (response.ok) {
-            // If the user is logged in, go to /home
+            // Let the current route handle the navigation
             const path = window.location.pathname;
-            if (path === '/' || path === '/login' || path === '/register') {
-                navigateTo('/home');
-            } else {
-                const route = Routes[path] || Routes['/home'];
-                route();
-            }
+            const route = Routes[path] || Routes['/'];
+            route();
         } else {
-            // If the user is not logged in, go to login page
-            navigateTo('/');
+            // Only redirect to login if trying to access protected routes
+            const path = window.location.pathname;
+            if (path !== '/' && path !== '/login' && path !== '/register') {
+                navigateTo('/');
+            }
         }
     })
     .catch(() => {
-        // In case of error, redirect to login page
         navigateTo('/');
     });
 }
+
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar a').forEach(link => {

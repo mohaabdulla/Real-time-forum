@@ -24,21 +24,17 @@ async function checkAuthStatus() {
             document.getElementById('logout-button').style.display = 'block';
             document.getElementById('showLogin').style.display = 'none';
             document.getElementById('showRegister').style.display = 'none';
-            if (window.location.pathname === '/') {
-                history.pushState({}, '', '/home');
-                router();
-            }
+            // Remove the automatic redirect
         } else {
-            // Force redirect to root for unauthenticated users
-            window.location.replace('/');
             document.getElementById('logout-button').style.display = 'none';
             document.getElementById('showLogin').style.display = 'block';
             document.getElementById('showRegister').style.display = 'block';
         }
     } catch (error) {
-        window.location.replace('/');
+        console.log('Auth check failed:', error);
     }
 }
+
 
 // Check auth status on page load and URL changes
 document.addEventListener('DOMContentLoaded', checkAuthStatus);

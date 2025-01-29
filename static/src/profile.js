@@ -1,6 +1,8 @@
 function profile() {
     fetch('/profile', {
-        method: 'GET',
+        method: 'GET',    headers: {
+            'Accept': 'application/json'
+        },
         credentials: 'include'
     })
     .then(response => {

@@ -6,6 +6,7 @@ let page = 0;
 const messagesPerPage = 10;
 let isLoading = false;
 let hasMoreMessages = true;
+let notificationPermission = false;
 
 window.addEventListener('beforeunload', () => {
     isPageRefreshing = true;
@@ -21,6 +22,14 @@ function throttle(func, limit) {
             inThrottle = true;
             setTimeout(() => inThrottle = false, limit);
         }
+    }
+}
+
+function requestNotificationPermission() {
+    if ("Notification" in window) {
+        Notification.requestPermission().then(permission => {
+            notificationPermission = permission === "granted";
+        });
     }
 }
 
@@ -82,7 +91,7 @@ function connectWebSocket() {
 
     ws.onopen = function() {
         console.log('WebSocket connection established');
-        // Send a request for the user list
+
         requestUserList();
     };
 
@@ -90,12 +99,18 @@ function connectWebSocket() {
         const message = JSON.parse(event.data);
 
         if (message.type === 'user-list') {
-            // Update the user list upon receiving it from the server
             updateUserList(message.users);
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';
             displayMessage(message, messageType);
+
+
+            if (messageType === 'received' && notificationPermission && document.hidden) {
+                new Notification('New Message', {
+                    body: `${message.sender}: ${message.content}`
+                });
+            }
         }
     };
 
@@ -139,6 +154,7 @@ async function initializeWebSocket() {
 
     if (response.ok) {
         connectWebSocket();
+        requestNotificationPermission();
     }
 }
 

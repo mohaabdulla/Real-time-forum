@@ -10,9 +10,7 @@ import (
 
 func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		// Check if it's an API request (e.g., from fetch/ajax) or a page refresh
 		if r.Header.Get("Accept") == "application/json" {
-			// Continue with existing profile data fetch logic
 			email := GetUserEmailFromContext(r)
 			if email == "" {
 				http.Error(w, "User not authenticated", http.StatusUnauthorized)

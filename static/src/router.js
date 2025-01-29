@@ -79,7 +79,6 @@ function showHomePage() {
     document.getElementById('right-sidebar').style.display = 'block';
     document.getElementById('showLogin').style.display = 'none';
     document.getElementById('showRegister').style.display = 'none';
-    document.getElementById('logout-button').style.display = 'none';
     fetchPosts();
     
 }

@@ -24,7 +24,7 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
             if (!response.ok) {
                 document.getElementById('login-message').innerText = data.message;
             } else {
-                document.getElementById('logout-button').style.display = 'block';
+                document.getElementById('logout-button').style.display = 'none';
                 document.getElementById('showLogin').style.display = 'none';
                 document.getElementById('showRegister').style.display = 'none';
                 document.getElementById('loginRegisterContainer').style.display = 'none';

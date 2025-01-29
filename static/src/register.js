@@ -26,7 +26,7 @@ document.getElementById('register-form').addEventListener('submit', async (event
                 history.pushState({}, '', '/');
                 router();
             } else {
-                document.getElementById('logout-button').style.display = 'block';
+                document.getElementById('logout-button').style.display = 'none';
                 document.getElementById('showLogin').style.display = 'none';
                 document.getElementById('showRegister').style.display = 'none';
                 document.getElementById('loginRegisterContainer').style.display = 'none';

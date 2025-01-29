@@ -1,5 +1,5 @@
 let selectedUser = '';
-let ws; 
+let ws;
 const chatContainer = document.getElementById('chat-container');
 let isPageRefreshing = false;
 let page = 0;
@@ -33,29 +33,28 @@ chatContainer.addEventListener('scroll', throttle(function() {
 async function loadMoreMessages() {
     isLoading = true;
     page++;
-    
+
     try {
         const response = await fetch(`/chat/history?user=${selectedUser}&page=${page}&limit=${messagesPerPage}`, {
             credentials: 'include'
         });
         const messages = await response.json();
-        
+
         if (messages.length < messagesPerPage) {
             hasMoreMessages = false;
         }
-        
+
         messages.reverse().forEach(message => {
             const messageType = message.sender === currentUser ? 'sent' : 'received';
             displayMessage(message, messageType);
         });
-        
+
     } catch (error) {
         console.error('Error loading more messages:', error);
     } finally {
         isLoading = false;
     }
 }
-
 
 function prependMessage(message, type) {
     const messageDiv = document.createElement('div');
@@ -79,44 +78,57 @@ function displayMessage(message, type) {
 }
 
 function connectWebSocket() {
-    ws = new WebSocket('ws://localhost:8080/ws'); 
-    
+    ws = new WebSocket('ws://localhost:8080/ws');
+
     ws.onopen = function() {
         console.log('WebSocket connection established');
+        // Send a request for the user list
+        requestUserList();
     };
-    
+
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
-        
+
         if (message.type === 'user-list') {
-            const userList = document.getElementById('userList');
-            userList.innerHTML = ''; 
-            
-            message.users.forEach(user => {
-                const li = document.createElement('li');
-                // Use user.nickname since the server now sends an object
-                li.textContent = user.nickname;
-                li.classList.add('user-list-item');
-                if (user.isOnline) {
-                    li.classList.add('online');
-                }
-                li.onclick = () => selectUser(user.nickname, user.isOnline);
-                userList.appendChild(li);
-            });
+            // Update the user list upon receiving it from the server
+            updateUserList(message.users);
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';
             displayMessage(message, messageType);
         }
     };
-    
+
     ws.onerror = function(error) {
         console.error('WebSocket error:', error);
     };
-    
+
     ws.onclose = function() {
         console.log('WebSocket connection closed');
     };
+}
+
+function requestUserList() {
+    const message = {
+        type: 'request-user-list'
+    };
+    ws.send(JSON.stringify(message));
+}
+
+function updateUserList(users) {
+    const userList = document.getElementById('userList');
+    userList.innerHTML = ''; // Clear the previous list (if any)
+
+    users.forEach(user => {
+        const li = document.createElement('li');
+        li.textContent = user.nickname;
+        li.classList.add('user-list-item');
+        if (user.isOnline) {
+            li.classList.add('online');
+        }
+        li.onclick = () => selectUser(user.nickname, user.isOnline);
+        userList.appendChild(li);
+    });
 }
 
 async function initializeWebSocket() {
@@ -124,7 +136,7 @@ async function initializeWebSocket() {
         method: 'GET',
         credentials: 'include'
     });
-    
+
     if (response.ok) {
         connectWebSocket();
     }
@@ -135,12 +147,12 @@ document.addEventListener('DOMContentLoaded', initializeWebSocket);
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
     const content = messageInput.value.trim();
-    
+
     if (!selectedUser || !content) {
         alert('Please select a user and enter a message.');
         return;
     }
-    
+
     const message = {
         type: 'chat-message',
         receiver: selectedUser,
@@ -158,7 +170,7 @@ function selectUser(user, isOnline) {
         alert('This user is currently offline. You can only send messages to online users.');
         return;
     }
-    
+
     fetch(`/api/user-email?nickname=${user}`, {
         credentials: 'include'
     })
@@ -166,14 +178,14 @@ function selectUser(user, isOnline) {
     .then(data => {
         selectedUser = data.email;
         const currentUser = document.getElementById('userList').getAttribute('data-current-user');
-        
+
         page = 0;
         hasMoreMessages = true;
         chatContainer.innerHTML = '';
-        
+
         history.pushState({}, '', '/chat');
         router();
-        
+
         fetch(`/chat/history?user=${selectedUser}&page=${page}&limit=${messagesPerPage}`, {
             credentials: 'include'
         })

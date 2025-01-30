@@ -86,6 +86,26 @@ function displayMessage(message, type) {
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
+function showInPageNotification(messageSender) {
+    const notification = document.createElement('div');
+    notification.classList.add('in-page-notification');
+    notification.innerHTML = `
+        <p><strong>New message from ${messageSender}</strong></p>
+        <button class="close-notification">X</button>
+    `;
+    document.body.appendChild(notification);
+
+
+    notification.querySelector('.close-notification').addEventListener('click', () => {
+        notification.remove();
+    });
+
+
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+
 function connectWebSocket() {
     ws = new WebSocket('ws://localhost:8080/ws');
 
@@ -93,23 +113,32 @@ function connectWebSocket() {
         console.log('WebSocket connection established');
 
         requestUserList();
+        setInterval(requestUserList, 3000);
     };
 
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
-
+    
         if (message.type === 'user-list') {
             updateUserList(message.users);
+        } else if (message.type === 'user-status') {
+            requestUserList();
+    
+            if (selectedUser === message.sender && message.content === 'offline') {
+                alert('This user has logged out and is no longer available for chat.');
+                selectedUser = '';
+                document.getElementById('messageInput').placeholder = 'Select a user to chat';
+            }
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';
-            displayMessage(message, messageType);
-
-
-            if (messageType === 'received' && notificationPermission && document.hidden) {
-                new Notification('New Message', {
-                    body: `${message.sender}: ${message.content}`
-                });
+    
+            // If the message is for the selected user, display it
+            if (message.sender === selectedUser) {
+                displayMessage(message, messageType);
+            } else {
+                // If the user is not in the chat window, show in-page notification
+                showInPageNotification(message.sender);
             }
         }
     };
@@ -120,8 +149,25 @@ function connectWebSocket() {
 
     ws.onclose = function() {
         console.log('WebSocket connection closed');
+        // Send user offline status before closing
+        const message = {
+            type: 'user-status',
+            status: 'offline'
+        };
+        if (!isPageRefreshing) {
+            ws.send(JSON.stringify(message));
+        }
     };
 }
+
+// Add event listener for when user leaves/closes the page
+window.addEventListener('beforeunload', () => {
+    const message = {
+        type: 'user-status',
+        status: 'offline'
+    };
+    ws.send(JSON.stringify(message));
+});
 
 function requestUserList() {
     const message = {
@@ -146,19 +192,15 @@ function updateUserList(users) {
     });
 }
 
-async function initializeWebSocket() {
-    const response = await fetch('/check-auth', {
-        method: 'GET',
-        credentials: 'include'
-    });
 
-    if (response.ok) {
-        connectWebSocket();
-        requestNotificationPermission();
-    }
-}
+document.addEventListener('DOMContentLoaded', () => {
+    requestNotificationPermission();
+    connectWebSocket();
 
-document.addEventListener('DOMContentLoaded', initializeWebSocket);
+    setTimeout(requestUserList, 500);
+
+    document.getElementById('logout-button').addEventListener('click', handleLogout);
+});
 
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
@@ -226,4 +268,35 @@ function selectUser(user, isOnline) {
 
         document.getElementById('messageInput').placeholder = `Message ${user}`;
     });
+}
+
+function handleLogout() {
+    const message = {
+        type: 'user-status',
+        status: 'offline'
+    };
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(message));
+    }
+    
+    fetch('/logout', {
+        method: 'POST',
+        credentials: 'include'
+    }).then(() => {
+        window.location.href = '/';
+    });
+}
+
+function showInPageNotification(messageSender) {
+    const notification = document.createElement('div');
+    notification.classList.add('notification-alert');
+    notification.textContent = `New message from ${messageSender}`;
+
+    // Append the notification to the body
+    document.body.appendChild(notification);
+
+    // Remove the notification after 5 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
 }

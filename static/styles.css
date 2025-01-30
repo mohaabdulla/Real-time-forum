@@ -749,21 +749,41 @@ body {
     padding: 0;
     margin: 0;
 }
-
-.user-list li {
+.user-list-item {
     padding: 12px 15px;
     color: #ecf0f1;
     border-bottom: 1px solid #2c3e50;
     cursor: pointer;
     transition: all 0.3s ease;
     border-radius: 6px;
+    display: flex;
+    align-items: center;
+    position: relative;
 }
 
-.user-list li:hover {
+.user-list-item::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+    display: inline-block;
+}
+
+.user-list-item.online::before {
+    background-color: #2ecc71;
+    box-shadow: 0 0 8px #2ecc71;
+}
+
+.user-list-item.offline::before {
+    background-color: #e74c3c;
+    box-shadow: 0 0 8px #e74c3c;
+}
+
+.user-list-item:hover {
     background-color: #2c3e50;
     transform: translateX(5px);
 }
-
 /* Adjust main container margin */
 .container {
     margin-right: 270px; 
@@ -771,3 +791,25 @@ body {
     transition: margin 0.3s ease;
 }
 
+
+/* Add this to your existing CSS */
+.notification-alert {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #ff4444;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    animation: fadeInOut 5s ease-in-out;
+}
+
+@keyframes fadeInOut {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; }
+}

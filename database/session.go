@@ -117,3 +117,13 @@ func GetUserByEmail(email string) (*models.User, bool) {
     
     return &user, true
 }
+
+func SetUserOnline(email string) error {
+    _, err := DBInstance.DB.Exec("UPDATE users SET is_online = 1 WHERE email = ?", email)
+    return err
+}
+
+func SetUserOffline(email string) error {
+    _, err := DBInstance.DB.Exec("UPDATE users SET is_online = 0 WHERE email = ?", email)
+    return err
+}

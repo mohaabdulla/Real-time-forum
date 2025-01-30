@@ -167,3 +167,4 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	List(conn, currentUser)
 	HandleConnection(conn, r)
 }
+

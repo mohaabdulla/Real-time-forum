@@ -7,129 +7,142 @@
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="sidebar" id="sidebar" style="display: none;">
-            <nav>
-                <ul>
-                    <li><a href="#" data-page="home">Home</a></li>
-                    <li><a href="#" data-page="profile">Profile</a></li>
-                    <li><a href="#" data-page="create-post">Create Post</a></li>
-                    <li><a href="#" data-page="logout">Logout</a></li>
-                </ul>
-            </nav>
-        </div>
+    <body>
+        <div class="container">
 
-        <div class="right-sidebar" id="right-sidebar" style="display: none;">
-            <div class="sidebar-content">
-                <div class="users-sidebar">
-                    <h3>Online Users</h3>
-                    <ul id="userList" class="user-list"></ul>
+            <div class="error-container" id="error-container" style="display: none;">
+                <h1 class="error-code">{{.ErrorCode}}</h1>
+                <p class="error-message">{{.ErrorMessage}}</p>
+                <a href="/" class="btn-home">Return to Homepage</a>
+            </div>
+    
+
+            <div id="main-container">
+                <div class="sidebar" id="sidebar" style="display: none;">
+                    <nav>
+                        <ul>
+                            <li><a href="#" data-page="home">Home</a></li>
+                            <li><a href="#" data-page="profile">Profile</a></li>
+                            <li><a href="#" data-page="create-post">Create Post</a></li>
+                            <li><a href="#" data-page="logout">Logout</a></li>
+                        </ul>
+                    </nav>
                 </div>
-            </div>
-        </div>
-
-        <div class="container no-sidebar" id="main-container">
-            <div class="auth-buttons">
-                <button id="showLogin">Login</button>
-                <button id="showRegister">Register</button>
-                <button id="logout-button" style="display: none;">Logout</button>
-            </div>
-
-            <div id="home-page" style="display: none;">
-                <div class="home-container">
-                    <div class="posts-side">
-                        <div class="posts-container">
-                            <div id="all-posts-container"></div>
+    
+                <div class="right-sidebar" id="right-sidebar" style="display: none;">
+                    <div class="sidebar-content">
+                        <div class="users-sidebar">
+                            <h3>Online Users</h3>
+                            <ul id="userList" class="user-list"></ul>
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="container no-sidebar" id="main-container">
+                    <div class="auth-buttons">
+                        <button id="showLogin">Login</button>
+                        <button id="showRegister">Register</button>
+                        <button id="logout-button" style="display: none;">Logout</button>
+                    </div>
+    
+                    <div id="home-page" style="display: none;">
+                        <div class="home-container">
+                            <div class="posts-side">
+                                <div class="posts-container">
+                                    <div id="all-posts-container"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div id="profile-page" style="display: none;">
+                        <h2>Profile</h2>
+                        <div id="user-profile"></div>
+                    </div>
+    
+                    <div id="chat-page" style="display: none;">
+                        <div class="chat-layout">
+                            <div class="chat-main">
+                                <div id="chat-container"></div>
+                                <div class="chat-input">
+                                    <input type="text" id="messageInput" placeholder="Type your message">
+                                    <button id="send">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="create-post-page" style="display: none;">
+                        <h2>Create New Post</h2>
+                        <form id="create-post-form">
+                            <input type="text" id="post-title" placeholder="Post Title" required>
+                            <textarea id="post-content" placeholder="Post Content" required></textarea>
+                            <div class="category-selection">
+                                <label>Categories:</label>
+                                <input type="checkbox" name="categories" value="technology"> Technology
+                                <input type="checkbox" name="categories" value="science"> Science
+                                <input type="checkbox" name="categories" value="art"> Art
+                                <input type="checkbox" name="categories" value="sport"> Sport
+                                <input type="checkbox" name="categories" value="games"> Games
+                            </div>
+                            <button type="submit">Create Post</button>
+                        </form>
+                    </div>
+    
+                    <div class="login-register-container" id="loginRegisterContainer" style="display: none;">
+                        <h1>Welcome to Real Time Forum</h1>
+                        <div class="form-container">
+                            <div id="login-form-container" style="display: none;">
+                                <h1>Welcome Back!</h1>
+                                <form id="login-form">
+                                    <div class="input-group">
+                                        <input type="text" id="identifier" placeholder="Email or Nickname" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="password" id="login-password" placeholder="Password" required>
+                                    </div>
+                                    <button type="submit" id="login-submit">Sign In</button>
+                                    <p id="login-message"></p>
+                                </form>
+                            </div>
+    
+                            <div id="register-form-container" style="display: none;">
+                                <h1>Create Account</h1>
+                                <form id="register-form">
+                                    <div class="input-group">
+                                        <input type="text" id="Nickname" placeholder="Choose a Nickname" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="text" id="First-Name" placeholder="First Name" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="text" id="Last-Name" placeholder="Last Name" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="email" id="email" placeholder="Email Address" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="number" id="age" placeholder="Age" required>
+                                    </div>
+                                    <div class="gender-selection">
+                                        <span class="gender-label">Gender:</span>
+                                        <label><input type="radio" name="gender" value="male" required> Male</label>
+                                        <label><input type="radio" name="gender" value="female" required> Female</label>
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="password" id="password" placeholder="Create Password" required>
+                                    </div>
+                                    <button type="submit" id="register-submit">Create Account</button>
+                                    <p id="register-message"></p>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div id="profile-page" style="display: none;">
-                <h2>Profile</h2>
-                <div id="user-profile"></div>
-            </div>
-
-            <div id="chat-page" style="display: none;">
-                <div class="chat-layout">
-                    <div class="chat-main">
-                        <div id="chat-container"></div>
-                        <div class="chat-input">
-                            <input type="text" id="messageInput" placeholder="Type your message">
-                            <button id="send">Send</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="create-post-page" style="display: none;">
-                <h2>Create New Post</h2>
-                <form id="create-post-form">
-                    <input type="text" id="post-title" placeholder="Post Title" required>
-                    <textarea id="post-content" placeholder="Post Content" required></textarea>
-                    <div class="category-selection">
-                        <label>Categories:</label>
-                        <input type="checkbox" name="categories" value="technology"> Technology
-                        <input type="checkbox" name="categories" value="science"> Science
-                        <input type="checkbox" name="categories" value="art"> Art
-                        <input type="checkbox" name="categories" value="sport"> Sport
-                        <input type="checkbox" name="categories" value="games"> Games
-                    </div>
-                    <button type="submit">Create Post</button>
-                </form>
-            </div>
-
-            <div class="login-register-container" id="loginRegisterContainer" style="display: none;">
-                <h1>Welcome to Real Time Forum</h1>
-                <div class="form-container">
-                    <div id="login-form-container" style="display: none;">
-                        <h1>Welcome Back!</h1>
-                        <form id="login-form">
-                            <div class="input-group">
-                                <input type="text" id="identifier" placeholder="Email or Nickname" required>
-                            </div>
-                            <div class="input-group">
-                                <input type="password" id="login-password" placeholder="Password" required>
-                            </div>
-                            <button type="submit" id="login-submit">Sign In</button>
-                            <p id="login-message"></p>
-                        </form>
-                    </div>
-
-                    <div id="register-form-container" style="display: none;">
-                        <h1>Create Account</h1>
-                        <form id="register-form">
-                            <div class="input-group">
-                                <input type="text" id="Nickname" placeholder="Choose a Nickname" required>
-                            </div>
-                            <div class="input-group">
-                                <input type="text" id="First-Name" placeholder="First Name" required>
-                            </div>
-                            <div class="input-group">
-                                <input type="text" id="Last-Name" placeholder="Last Name" required>
-                            </div>
-                            <div class="input-group">
-                                <input type="email" id="email" placeholder="Email Address" required>
-                            </div>
-                            <div class="input-group">
-                                <input type="number" id="age" placeholder="Age" required>
-                            </div>
-                            <div class="gender-selection">
-                                <span class="gender-label">Gender:</span>
-                                <label><input type="radio" name="gender" value="male" required> Male</label>
-                                <label><input type="radio" name="gender" value="female" required> Female</label>
-                            </div>
-                            <div class="input-group">
-                                <input type="password" id="password" placeholder="Create Password" required>
-                            </div>
-                            <button type="submit" id="register-submit">Create Account</button>
-                            <p id="register-message"></p>
-                        </form>
-                    </div>
-                </div>
-            </div>
+    
         </div>
-    </div>
+    
 
     <script src="/static/src/auth.js"></script>
     <script src="/static/src/login.js"></script>

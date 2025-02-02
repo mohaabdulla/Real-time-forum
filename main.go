@@ -20,12 +20,27 @@ func main() {
 			log.Fatalf("Error closing the database: %v", err)
 		}
 	}()
-	//  handlers.BroadcastMessages()
-	// Serve static files
+
 	fs := http.FileServer(http.Dir("static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	http.HandleFunc("/", handlers.RouteProtectionMiddleware(handlers.ServeMain))
+	// Error handling routes
+	http.Handle("/404", handlers.NewErrorHandler(func(w http.ResponseWriter, r *http.Request) {
+		handlers.ServeError(w, r, http.StatusNotFound)
+	}))
+
+	http.Handle("/500", handlers.NewErrorHandler(func(w http.ResponseWriter, r *http.Request) {
+		handlers.ServeError(w, r, http.StatusInternalServerError)
+	}))
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			handlers.ServeError(w, r, http.StatusNotFound)
+			return
+		}
+		handlers.RouteProtectionMiddleware(handlers.ServeMain)(w, r)
+	})
+
 	http.HandleFunc("/register", handlers.RegisterHandler)
 	http.HandleFunc("/login", handlers.LoginHandler)
 	http.HandleFunc("/logout", handlers.LogoutHandler)
@@ -38,7 +53,6 @@ func main() {
 	http.HandleFunc("/ws", handlers.AuthMiddleware(handlers.HandleWebSocket))
 	http.HandleFunc("/chat/history", handlers.AuthMiddleware(handlers.GetChatHistory))
 	http.HandleFunc("/api/user-email", handlers.GetUserEmailHandler)
-
 
 	fmt.Println("Server is running on http://localhost:8080")
 	err = http.ListenAndServe(":8080", nil)

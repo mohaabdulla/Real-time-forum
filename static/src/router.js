@@ -10,7 +10,7 @@ function navigateTo(route) {
         }
 
     } else {
-        console.log('Route not found');
+        navigateTo('/error');
     }
 }
 
@@ -21,7 +21,8 @@ const Routes = {
     '/home': showHomePage,
     '/profile': showProfilePage,
     '/create-post': showCreatePostPage,
-    '/chat': showChatPage  
+    '/chat': showChatPage,
+    '/error': showErrorPage,
 };;
 function hideAllPages() {
     const pages = [
@@ -30,7 +31,8 @@ function hideAllPages() {
         'profile-page',
         'posts-page',
         'create-post-page',
-        'chat-page'
+        'chat-page' ,
+        'error-page' ,
     ];
     pages.forEach(page => {
         const element = document.getElementById(page);
@@ -38,6 +40,16 @@ function hideAllPages() {
     });
 }
 
+function showErrorPage() {
+    hideAllPages();
+    document.getElementById('error-page').style.display = 'block';
+    document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('right-sidebar').style.display = 'none';
+}
+
+function hideErrroPage (router) {
+    document.getElementById('error-container').style.display = 'none';
+}
 function showChatPage() {
     hideAllPages();
     document.getElementById('chat-page').style.display = 'block';
@@ -47,12 +59,12 @@ function showChatPage() {
 function showLoginRegisterPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
+    document.getElementById('login-form-container').style.display = 'block'; // Show login form by default
     document.getElementById('sidebar').style.display = 'none';
     document.getElementById('right-sidebar').style.display = 'none';
     document.getElementById('showLogin').style.display = 'block';
     document.getElementById('showRegister').style.display = 'block';
 }
-
 function showLoginPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
@@ -108,7 +120,23 @@ function showChatPage() {
 }
 
 function router() {
-    fetch('/api/profile', {
+    const path = window.location.pathname;
+
+    if (!Routes[path] && path !== '/error') {
+        document.querySelector('.error-code').textContent = '404';
+        document.querySelector('.error-message').textContent = 'Page not found';
+        showErrorPage();
+        return;
+    }
+    // If path is login-related, show those pages directly without auth check
+    if (path === '/' || path === '/login' || path === '/register') {
+        const route = Routes[path];
+        if (route) route();
+        return;
+    }
+
+    // For other pages, check authentication
+    fetch('/profile', {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -117,23 +145,16 @@ function router() {
     })
     .then(response => {
         if (response.ok) {
-            // Let the current route handle the navigation
-            const path = window.location.pathname;
-            const route = Routes[path] || Routes['/'];
-            route();
+            const route = Routes[path] || Routes['/error'];
+            if (route) route();
         } else {
-            // Only redirect to login if trying to access protected routes
-            const path = window.location.pathname;
-            if (path !== '/' && path !== '/login' && path !== '/register') {
-                navigateTo('/');
-            }
+            navigateTo('/');
         }
     })
     .catch(() => {
         navigateTo('/');
     });
 }
-
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar a').forEach(link => {

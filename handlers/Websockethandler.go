@@ -35,56 +35,70 @@ func BroadcastMessages() {
 }
 
 func HandleConnection(conn *websocket.Conn, r *http.Request) {
-	defer conn.Close()
+    defer conn.Close()
 
-	currentUser := GetUserEmailFromContext(r)
+    currentUser := GetUserEmailFromContext(r)
 
-	// Register user connection
-	UserMutex.Lock()
-	users[currentUser] = models.User{
-		Email: currentUser,
-		Conn:  conn,
-	}
-	UserMutex.Unlock()
+    // Register user connection
+    UserMutex.Lock()
+    users[currentUser] = models.User{
+        Email: currentUser,
+        Conn:  conn,
+    }
+    UserMutex.Unlock()
 
-	// Clean up on disconnect
-	defer func() {
-		UserMutex.Lock()
-		delete(users, currentUser)
-		UserMutex.Unlock()
-	}()
+    // Clean up on disconnect
+    defer func() {
+        UserMutex.Lock()
+        delete(users, currentUser)
+        UserMutex.Unlock()
+    }()
 
-	// Send initial user list
-	List(conn, currentUser)
+    // Send initial user list
+    List(conn, currentUser)
 
-	for {
-		var msg models.Chat
-		if err := conn.ReadJSON(&msg); err != nil {
-			log.Printf("WebSocket read error: %v", err)
-			break
-		}
+    for {
+        var msg models.Chat
+        if err := conn.ReadJSON(&msg); err != nil {
+            log.Printf("WebSocket read error: %v", err)
+            break
+        }
 
-		if msg.Type == "chat-message" {
-			msg.Sender = currentUser
-			msg.Time = time.Now().Format(time.RFC3339)
+        if msg.Type == "typing-status" {
+            msg.Sender = currentUser
+            
+            UserMutex.Lock()
+            if receiver, exists := users[msg.Receiver]; exists {
+                if err := receiver.Conn.WriteJSON(msg); err != nil {
+                    log.Printf("Error sending typing status: %v", err)
+                }
+            }
+            UserMutex.Unlock()
+            continue
+        }
 
-			// Save message to database
-			if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
-				log.Printf("Error saving message: %v", err)
-				continue
-			}
+        if msg.Type == "chat-message" {
+            msg.Sender = currentUser
+            msg.Time = time.Now().Format(time.RFC3339)
 
-			// Send to receiver if online
-			UserMutex.Lock()
-			if receiver, exists := users[msg.Receiver]; exists {
-				if err := receiver.Conn.WriteJSON(msg); err != nil {
-					log.Printf("Error sending message to receiver: %v", err)
-				}
-			}
-			UserMutex.Unlock()
-		}
-	}
+            // Save message to database
+            if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
+                log.Printf("Error saving message: %v", err)
+                continue
+            }
+
+            // Send to receiver if online
+            UserMutex.Lock()
+            if receiver, exists := users[msg.Receiver]; exists {
+                if err := receiver.Conn.WriteJSON(msg); err != nil {
+                    log.Printf("Error sending message to receiver: %v", err)
+                }
+            }
+            UserMutex.Unlock()
+        }
+    }
 }
+
 
 func List(conn *websocket.Conn, currentUser string) {
 	query := `

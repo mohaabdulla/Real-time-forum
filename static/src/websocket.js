@@ -116,14 +116,49 @@ function connectWebSocket() {
         setInterval(requestUserList, 3000);
     };
 
+    let typingTimer;
+
+    document.getElementById('messageInput').addEventListener('input', function() {
+        if (selectedUser) {
+            // Send typing status
+            const message = {
+                type: 'typing-status',
+                receiver: selectedUser,
+                status: 'typing'
+            };
+            ws.send(JSON.stringify(message));
+
+            // Clear previous timer
+            clearTimeout(typingTimer);
+
+            // Set new timer to send stopped typing status
+            typingTimer = setTimeout(() => {
+                const message = {
+                    type: 'typing-status',
+                    receiver: selectedUser,
+                    status: 'stopped'
+                };
+                ws.send(JSON.stringify(message));
+            }, 1000);
+        }
+    });
+
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
     
-        if (message.type === 'user-list') {
+        if (message.type === 'typing-status') {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (message.status === 'typing') {
+                typingIndicator.style.display = 'block';
+                typingIndicator.textContent = `${message.sender} is typing...`;
+            } else {
+                typingIndicator.style.display = 'none';
+            }
+        } else if (message.type === 'user-list') {
             updateUserList(message.users);
         } else if (message.type === 'user-status') {
             requestUserList();
-    
+
             if (selectedUser === message.sender && message.content === 'offline') {
                 alert('This user has logged out and is no longer available for chat.');
                 selectedUser = '';
@@ -132,7 +167,7 @@ function connectWebSocket() {
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';
-    
+
             // If the message is for the selected user, display it
             if (message.sender === selectedUser) {
                 displayMessage(message, messageType);
@@ -142,7 +177,6 @@ function connectWebSocket() {
             }
         }
     };
-
     ws.onerror = function(error) {
         console.error('WebSocket error:', error);
     };

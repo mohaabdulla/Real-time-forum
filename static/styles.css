@@ -813,3 +813,15 @@ body {
     90% { opacity: 1; }
     100% { opacity: 0; }
 }
+
+.typing-indicator {
+    padding: 10px;
+    color: #666;
+    font-style: italic;
+    display: none;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.5; }
+}

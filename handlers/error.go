@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"html/template"
-	"log"
 	"net/http"
 )
 
@@ -21,6 +20,15 @@ func (eh *ErrorHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func ServeError(w http.ResponseWriter, r *http.Request, statusCode int) {
+	tmpl, err := template.ParseFiles("static/template/index.html")
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Header().Set("Content-Type", "text/plain")
+		statusCode = http.StatusInternalServerError
+		w.Write([]byte("500 - Internal Server Error"))
+		return
+	}
+
 	var errorMessage string
 	switch statusCode {
 	case http.StatusNotFound:
@@ -46,13 +54,8 @@ func ServeError(w http.ResponseWriter, r *http.Request, statusCode int) {
 	}
 
 	w.WriteHeader(statusCode)
-	tmpl, err := template.ParseFiles("static/template/index.html")
-	if err != nil {
-		log.Printf("Template parse error: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
 	if err := tmpl.Execute(w, data); err != nil {
-		log.Printf("Template execute error: %v", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte("500 - Internal Server Error"))
 	}
 }

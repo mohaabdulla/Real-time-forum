@@ -121,11 +121,21 @@ function showChatPage() {
 
 function router() {
     const path = window.location.pathname;
-
+    
     if (!Routes[path] && path !== '/error') {
-        document.querySelector('.error-code').textContent = '404';
-        document.querySelector('.error-message').textContent = 'Page not found';
-        showErrorPage();
+        fetch('/500', {
+            method: 'GET',
+            credentials: 'include'
+        }).then(response => {
+            if (response.status === 500) {
+                document.querySelector('.error-code').textContent = '500';
+                document.querySelector('.error-message').textContent = 'Internal Server Error';
+            } else {
+                document.querySelector('.error-code').textContent = '404';
+                document.querySelector('.error-message').textContent = 'Page not found';
+            }
+            showErrorPage();
+        });
         return;
     }
     // If path is login-related, show those pages directly without auth check
@@ -155,7 +165,6 @@ function router() {
         navigateTo('/');
     });
 }
-
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar a').forEach(link => {
         link.addEventListener('click', (e) => {

@@ -41,19 +41,14 @@ chatContainer.addEventListener('scroll', throttle(function() {
 
 async function loadMoreMessages() {
     isLoading = true;
-    page++;
 
     try {
-        const response = await fetch(`/chat/history?user=${selectedUser}&page=${page}&limit=${messagesPerPage}`, {
+        const response = await fetch(`/chat/history?user=${selectedUser}`, {
             credentials: 'include'
         });
         const messages = await response.json();
 
-        if (messages.length < messagesPerPage) {
-            hasMoreMessages = false;
-        }
-
-        messages.reverse().forEach(message => {
+        messages.forEach(message => {
             const messageType = message.sender === currentUser ? 'sent' : 'received';
             displayMessage(message, messageType);
         });
@@ -64,7 +59,6 @@ async function loadMoreMessages() {
         isLoading = false;
     }
 }
-
 function prependMessage(message, type) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${type}`;

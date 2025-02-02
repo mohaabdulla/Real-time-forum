@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"strconv"
 
 	database "real-time-forum/database"
 	models "real-time-forum/models"
@@ -24,25 +23,10 @@ func GetChatHistory(w http.ResponseWriter, r *http.Request) {
 	}
 
 	otherUser := r.URL.Query().Get("user")
-	page := r.URL.Query().Get("page")
-	limit := r.URL.Query().Get("limit")
-
 	if otherUser == "" {
 		http.Error(w, "Invalid user parameter", http.StatusBadRequest)
 		return
 	}
-
-	pageNum := 0
-	if page != "" {
-		pageNum, _ = strconv.Atoi(page)
-	}
-
-	limitNum := 10
-	if limit != "" {
-		limitNum, _ = strconv.Atoi(limit)
-	}
-
-	offset := pageNum * limitNum
 
 	currentUser := GetUserEmailFromContext(r)
 	if currentUser == "" {
@@ -50,7 +34,7 @@ func GetChatHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages, err := database.GetChatHistory(currentUser, otherUser, offset, limitNum)
+	messages, err := database.GetChatHistory(currentUser, otherUser)
 	if err != nil {
 		http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
 		return
@@ -59,7 +43,6 @@ func GetChatHistory(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(messages)
 }
-
 func MessageHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)

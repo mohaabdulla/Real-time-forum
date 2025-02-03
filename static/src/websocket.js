@@ -7,6 +7,7 @@ const messagesPerPage = 10;
 let isLoading = false;
 let hasMoreMessages = true;
 let notificationPermission = false;
+let isLoadingMessages = false;
 
 window.addEventListener('beforeunload', () => {
     isPageRefreshing = true;
@@ -33,32 +34,85 @@ function requestNotificationPermission() {
     }
 }
 
-chatContainer.addEventListener('scroll', throttle(function() {
-    if (chatContainer.scrollTop === 0 && !isLoading && hasMoreMessages) {
-        loadMoreMessages();
-    }
-}, 500));
 
-async function loadMoreMessages() {
-    isLoading = true;
 
-    try {
-        const response = await fetch(`/chat/history?user=${selectedUser}`, {
-            credentials: 'include'
-        });
-        const messages = await response.json();
 
-        messages.forEach(message => {
-            const messageType = message.sender === currentUser ? 'sent' : 'received';
-            displayMessage(message, messageType);
-        });
 
-    } catch (error) {
-        console.error('Error loading more messages:', error);
-    } finally {
-        isLoading = false;
-    }
+
+function initializeScrollListener() {
+    const messageHistory = document.getElementById('chat-container');
+
+
+
+    const throttledLoadMore = throttle(() => {
+        if (messageHistory.scrollTop < 100) {
+            loadMoreMessages();
+        }
+    }, 500);
+
+
+
+
+
+
+    messageHistory.addEventListener('scroll', throttledLoadMore);
 }
+
+
+
+
+
+function loadMoreMessages() {
+    if (isLoadingMessages) return;
+
+
+
+
+
+
+    const currentOffset = document.querySelectorAll('.message').length;
+    const messageHistory = document.getElementById('chat-container');
+    const oldScrollHeight = messageHistory.scrollHeight;
+
+    isLoadingMessages = true;
+
+    fetch(`/chat/history?user=${selectedUser}&offset=${currentOffset}&limit=10`, {
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(messages => {
+        if (messages.length > 0) {
+            const oldMessages = messageHistory.innerHTML;
+            messages.forEach(message => {
+                const currentUser = document.getElementById('userList').getAttribute('data-current-user');
+                const isCurrentUser = message.sender === currentUser;
+
+                const messageElement = `
+                    <div class="message ${isCurrentUser ? 'sent' : 'received'}">
+                        <div class="message-content">
+                            <span class="message-text">${message.content}</span>
+                            <span class="message-time">${new Date(message.time).toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                `;
+
+                messageHistory.innerHTML = messageElement + messageHistory.innerHTML;
+            });
+
+            messageHistory.scrollTop = messageHistory.scrollHeight - oldScrollHeight;
+        }
+    })
+    .finally(() => {
+        isLoadingMessages = false;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    requestNotificationPermission();
+    connectWebSocket();
+    initializeScrollListener();
+});
+
 function prependMessage(message, type) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${type}`;

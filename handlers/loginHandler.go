@@ -60,8 +60,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
         cookies.SetLoginCookie(w, sessionToken)
 
+                // After successful login and session creation
         w.WriteHeader(http.StatusOK)
-        json.NewEncoder(w).Encode(map[string]string{"message": "Login successful"})
+        json.NewEncoder(w).Encode(map[string]interface{}{
+            "message": "Login successful",
+            "userId": user.ID,
+        })
+
     default:
         w.WriteHeader(http.StatusMethodNotAllowed)
         json.NewEncoder(w).Encode(map[string]string{"message": "Method not allowed"})

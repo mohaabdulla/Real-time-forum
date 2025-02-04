@@ -24,6 +24,8 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
             if (!response.ok) {
                 document.getElementById('login-message').innerText = data.message;
             } else {
+                localStorage.setItem('currentUserId', data.userId);
+                console.log('Stored userId:', data.userId);
                 document.getElementById('logout-button').style.display = 'none';
                 document.getElementById('showLogin').style.display = 'none';
                 document.getElementById('showRegister').style.display = 'none';
@@ -31,6 +33,7 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
                 history.pushState({}, '', '/home');
                 router();
             }
+            
         } else {
             document.getElementById('login-message').innerText = "Server error occurred";
         }

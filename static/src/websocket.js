@@ -8,6 +8,8 @@ let isLoading = false;
 let hasMoreMessages = true;
 let notificationPermission = false;
 let isLoadingMessages = false;
+let wsReconnectAttempts = 0;
+const MAX_RECONNECT_ATTEMPTS = 5;
 
 window.addEventListener('beforeunload', () => {
     isPageRefreshing = true;
@@ -20,6 +22,7 @@ function throttle(func, limit) {
         const context = this;
         if (!inThrottle) {
             func.apply(context, args);
+            console.log('Throttled function called');
             inThrottle = true;
             setTimeout(() => inThrottle = false, limit);
         }
@@ -34,11 +37,6 @@ function requestNotificationPermission() {
     }
 }
 
-
-
-
-
-
 function initializeScrollListener() {
     const messageHistory = document.getElementById('chat-container');
 
@@ -50,25 +48,12 @@ function initializeScrollListener() {
         }
     }, 500);
 
-
-
-
-
-
     messageHistory.addEventListener('scroll', throttledLoadMore);
 }
 
 
-
-
-
 function loadMoreMessages() {
     if (isLoadingMessages) return;
-
-
-
-
-
 
     const currentOffset = document.querySelectorAll('.message').length;
     const messageHistory = document.getElementById('chat-container');
@@ -109,7 +94,6 @@ function loadMoreMessages() {
 
 document.addEventListener('DOMContentLoaded', () => {
     requestNotificationPermission();
-    connectWebSocket();
     initializeScrollListener();
 });
 
@@ -124,15 +108,24 @@ function prependMessage(message, type) {
 }
 
 function displayMessage(message, type) {
+    const currentUserId = localStorage.getItem('currentUserId');
+    const messageType = message.sender === currentUserId ? 'sent' : 'received';
+    console.log('message sender:', message.sender);
+    console.log('currentUserId:', currentUserId);
+    console.log('messageType:', messageType);
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${type}`;
+    messageDiv.className = `message ${messageType}`;
     messageDiv.innerHTML = `
-        <div class="message-content">${message.content}</div>
-        <div class="message-time">${new Date(message.time).toLocaleTimeString()}</div>
+        <div class="message-content">
+            <div class="message-text">${message.content}</div>
+            <div class="message-time">${new Date(message.time).toLocaleTimeString()}</div>
+        </div>
     `;
     chatContainer.appendChild(messageDiv);
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
+
+
 
 function showInPageNotification(messageSender) {
     const notification = document.createElement('div');
@@ -161,7 +154,7 @@ function connectWebSocket() {
         console.log('WebSocket connection established');
 
         requestUserList();
-        setInterval(requestUserList, 3000);
+        setInterval(requestUserList, 100);
     };
 
     let typingTimer;
@@ -231,13 +224,9 @@ function connectWebSocket() {
 
     ws.onclose = function() {
         console.log('WebSocket connection closed');
-        // Send user offline status before closing
-        const message = {
-            type: 'user-status',
-            status: 'offline'
-        };
-        if (!isPageRefreshing) {
-            ws.send(JSON.stringify(message));
+        if (!isPageRefreshing && wsReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+            wsReconnectAttempts++;
+            setTimeout(connectWebSocket, 1000 * wsReconnectAttempts);
         }
     };
 }
@@ -279,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     requestNotificationPermission();
     connectWebSocket();
 
-    setTimeout(requestUserList, 500);
+    setTimeout(requestUserList, 100);
 
     document.getElementById('logout-button').addEventListener('click', handleLogout);
 });
@@ -369,16 +358,48 @@ function handleLogout() {
     });
 }
 
+function showNotification(messageSender, messageContent) {
+    // Browser notification
+    if (notificationPermission && document.hidden) {
+        new Notification(`New message from ${messageSender}`, {
+            body: messageContent
+        });
+    }
+    
+    // In-page notification
+    const notification = document.createElement('div');
+    notification.classList.add('notification-alert');
+    notification.textContent = `New message from ${messageSender}`;
+    document.body.appendChild(notification);
+}
+
+
 function showInPageNotification(messageSender) {
     const notification = document.createElement('div');
     notification.classList.add('notification-alert');
     notification.textContent = `New message from ${messageSender}`;
 
-    // Append the notification to the body
+
     document.body.appendChild(notification);
 
-    // Remove the notification after 5 seconds
+
     setTimeout(() => {
         notification.remove();
     }, 5000);
 }
+
+function startHeartbeat() {
+    setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'heartbeat' }));
+        }
+    }, 300); 
+}
+
+function checkConnection() {
+    if (!ws || ws.readyState === WebSocket.CLOSED) {
+        connectWebSocket();
+    }
+}
+
+setInterval(checkConnection, 5000);

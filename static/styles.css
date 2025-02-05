@@ -826,3 +826,8 @@ body {
 @keyframes blink {
     50% { opacity: 0.5; }
 }
+
+.user-list-item.offline::before {
+    background-color: #e74c3c;
+    box-shadow: 0 0 8px #e74c3c;
+}

@@ -187,27 +187,10 @@ function connectWebSocket() {
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
     
-        if (message.type === 'user-status') {
-            if (message.content === 'online') {
-                // Immediately request updated user list
-                requestUserList();
-                
-                // Update UI to show user is online
-                const userElements = document.querySelectorAll('.user-list-item');
-                userElements.forEach(element => {
-                    if (element.textContent === message.sender) {
-                        element.classList.add('online');
-                    }
-                });
-            } else if (message.content === 'offline') {
-                requestUserList();
-
-                if (selectedUser === message.sender) {
-                    alert('This user has logged out and is no longer available for chat.');
-                    selectedUser = '';
-                    document.getElementById('messageInput').placeholder = 'Select a user to chat';
-                }
-            }
+        if (message.type === 'user-status' || message.type === 'user-list') {
+            // Immediately update user list when receiving status changes
+            requestUserList();
+            updateUserList(message.users);
         } else if (message.type === 'typing-status') {
             const typingIndicator = document.getElementById('typing-indicator');
             if (message.status === 'typing') {
@@ -216,8 +199,6 @@ function connectWebSocket() {
             } else {
                 typingIndicator.style.display = 'none';
             }
-        } else if (message.type === 'user-list') {
-            updateUserList(message.users);
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';
@@ -261,21 +242,25 @@ function requestUserList() {
 }
 
 function updateUserList(users) {
-    const userList = document.getElementById('userList');
-    userList.innerHTML = ''; // Clear the previous list (if any)
+    if (!users || !Array.isArray(users)) {
+        return;
+    }
 
+    const userList = document.getElementById('userList');
+    if (!userList) {
+        return;
+    }
+
+    userList.innerHTML = '';
     users.forEach(user => {
         const li = document.createElement('li');
         li.textContent = user.nickname;
         li.classList.add('user-list-item');
-        if (user.isOnline) {
-            li.classList.add('online');
-        }
+        li.classList.add(user.isOnline ? 'online' : 'offline');
         li.onclick = () => selectUser(user.nickname, user.isOnline);
         userList.appendChild(li);
     });
 }
-
 
 document.addEventListener('DOMContentLoaded', () => {
     requestNotificationPermission();
@@ -355,12 +340,13 @@ function selectUser(user, isOnline) {
 }
 
 function handleLogout() {
-    const message = {
-        type: 'user-status',
-        status: 'offline'
-    };
     if (ws && ws.readyState === WebSocket.OPEN) {
+        const message = {
+            type: 'user-status',
+            status: 'offline'
+        };
         ws.send(JSON.stringify(message));
+        ws.close();
     }
     
     fetch('/logout', {

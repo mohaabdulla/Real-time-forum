@@ -36,7 +36,6 @@ func BroadcastMessages() {
 
 func HandleConnection(conn *websocket.Conn, r *http.Request) {
     defer conn.Close()
-
     currentUser := GetUserEmailFromContext(r)
 
     // Register user connection
@@ -47,19 +46,12 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
     }
     UserMutex.Unlock()
 
-    // Broadcast user online status to all connected clients
-    var nickname string
-    err := database.DBInstance.DB.QueryRow("SELECT nickname FROM users WHERE email = ?", currentUser).Scan(&nickname)
-    if err == nil {
-        statusMsg := models.Chat{
-            Type:    "user-status",
-            Content: "online",
-            Sender:  nickname,
-        }
-        
-        for _, user := range users {
-            user.Conn.WriteJSON(statusMsg)
-        }
+    // Update online status in database
+    database.DBInstance.DB.Exec("UPDATE users SET is_online = 1 WHERE email = ?", currentUser)
+
+    // Broadcast user online status immediately to all clients
+    for _, user := range users {
+        List(user.Conn, user.Email)
     }
 
     // Clean up on disconnect
@@ -120,7 +112,6 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
         }
     }
 }
-
 func List(conn *websocket.Conn, currentUser string) {
 	query := `
         WITH LastMessages AS (

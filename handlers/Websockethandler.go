@@ -47,6 +47,21 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
     }
     UserMutex.Unlock()
 
+    // Broadcast user online status to all connected clients
+    var nickname string
+    err := database.DBInstance.DB.QueryRow("SELECT nickname FROM users WHERE email = ?", currentUser).Scan(&nickname)
+    if err == nil {
+        statusMsg := models.Chat{
+            Type:    "user-status",
+            Content: "online",
+            Sender:  nickname,
+        }
+        
+        for _, user := range users {
+            user.Conn.WriteJSON(statusMsg)
+        }
+    }
+
     // Clean up on disconnect
     defer func() {
         UserMutex.Lock()
@@ -105,7 +120,6 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
         }
     }
 }
-
 
 func List(conn *websocket.Conn, currentUser string) {
 	query := `

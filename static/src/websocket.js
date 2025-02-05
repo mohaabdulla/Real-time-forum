@@ -187,7 +187,28 @@ function connectWebSocket() {
     ws.onmessage = function(event) {
         const message = JSON.parse(event.data);
     
-        if (message.type === 'typing-status') {
+        if (message.type === 'user-status') {
+            if (message.content === 'online') {
+                // Immediately request updated user list
+                requestUserList();
+                
+                // Update UI to show user is online
+                const userElements = document.querySelectorAll('.user-list-item');
+                userElements.forEach(element => {
+                    if (element.textContent === message.sender) {
+                        element.classList.add('online');
+                    }
+                });
+            } else if (message.content === 'offline') {
+                requestUserList();
+
+                if (selectedUser === message.sender) {
+                    alert('This user has logged out and is no longer available for chat.');
+                    selectedUser = '';
+                    document.getElementById('messageInput').placeholder = 'Select a user to chat';
+                }
+            }
+        } else if (message.type === 'typing-status') {
             const typingIndicator = document.getElementById('typing-indicator');
             if (message.status === 'typing') {
                 typingIndicator.style.display = 'block';
@@ -197,14 +218,6 @@ function connectWebSocket() {
             }
         } else if (message.type === 'user-list') {
             updateUserList(message.users);
-        } else if (message.type === 'user-status') {
-            requestUserList();
-
-            if (selectedUser === message.sender && message.content === 'offline') {
-                alert('This user has logged out and is no longer available for chat.');
-                selectedUser = '';
-                document.getElementById('messageInput').placeholder = 'Select a user to chat';
-            }
         } else if (message.type === 'chat-message') {
             const currentUser = document.getElementById('userList').getAttribute('data-current-user');
             const messageType = message.sender === currentUser ? 'sent' : 'received';

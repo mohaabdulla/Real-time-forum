@@ -687,7 +687,7 @@ body {
 
 .sent {
     float: right;
-    background-color: #000000;
+    background-color: #E8E8E8;
     border-bottom-right-radius: 5px;
     margin-left: auto;
 }
@@ -817,7 +817,7 @@ body {
 
 .typing-indicator {
     padding: 10px;
-    color: #666;
+    color: #ece9e9;
     font-style: italic;
     display: none;
     animation: blink 1s infinite;

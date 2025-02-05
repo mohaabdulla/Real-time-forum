@@ -67,6 +67,13 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
         if msg.Type == "typing-status" {
             msg.Sender = currentUser
             
+            // Get nickname for the sender
+            var senderNickname string
+            err := database.DBInstance.DB.QueryRow("SELECT nickname FROM users WHERE email = ?", currentUser).Scan(&senderNickname)
+            if err == nil {
+                msg.Sender = senderNickname
+            }
+            
             UserMutex.Lock()
             if receiver, exists := users[msg.Receiver]; exists {
                 if err := receiver.Conn.WriteJSON(msg); err != nil {

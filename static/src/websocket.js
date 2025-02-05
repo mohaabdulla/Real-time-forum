@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     requestNotificationPermission();
     connectWebSocket();
 
-    setTimeout(requestUserList, 100);
+    requestUserList();
 
     document.getElementById('logout-button').addEventListener('click', handleLogout);
 });

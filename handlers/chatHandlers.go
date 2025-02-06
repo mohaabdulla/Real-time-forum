@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strconv"
 
 	database "real-time-forum/database"
 	models "real-time-forum/models"
@@ -34,7 +35,17 @@ func GetChatHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages, err := database.GetChatHistory(currentUser, otherUser)
+	offset := 0
+	limit := 10
+
+	if offsetStr := r.URL.Query().Get("offset"); offsetStr != "" {
+		offset, _ = strconv.Atoi(offsetStr)
+	}
+	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
+		limit, _ = strconv.Atoi(limitStr)
+	}
+
+	messages, err := database.GetChatHistory(currentUser, otherUser, offset, limit)
 	if err != nil {
 		http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
 		return

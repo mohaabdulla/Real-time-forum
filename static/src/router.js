@@ -122,50 +122,46 @@ function showChatPage() {
 function router() {
     const path = window.location.pathname;
     
-    if (!Routes[path] && path !== '/error') {
-        fetch('/500', {
-            method: 'GET',
-            credentials: 'include'
-        }).then(response => {
-            if (response.status === 500) {
-                document.querySelector('.error-code').textContent = '500';
-                document.querySelector('.error-message').textContent = 'Internal Server Error';
-            } else {
-                document.querySelector('.error-code').textContent = '404';
-                document.querySelector('.error-message').textContent = 'Page not found';
-            }
-            showErrorPage();
-        });
-        return;
-    }
-    // If path is login-related, show those pages directly without auth check
-    if (path === '/' || path === '/login' || path === '/register') {
-        const route = Routes[path];
-        if (route) route();
-        return;
-    }
-
-    // For other pages, check authentication
-    fetch('/profile', {
+    // First check authentication status
+    fetch('/check-auth', {
         method: 'GET',
         credentials: 'include',
         headers: {
-            'Content-Type': 'application/json'
+            'Accept': 'application/json'
         }
     })
     .then(response => {
         if (response.ok) {
-            const route = Routes[path] || Routes['/error'];
-            if (route) route();
+            // User is authenticated
+            if (path === '/' || path === '/login' || path === '/register') {
+                // Redirect to home if trying to access auth pages while logged in
+                navigateTo('/home');
+            } else {
+                // For other valid routes, show the requested page
+                const route = Routes[path];
+                if (route) {
+                    route();
+                } else {
+                    navigateTo('/home');
+                }
+            }
         } else {
-            navigateTo('/');
+            // User is not authenticated
+            if (path === '/' || path === '/login' || path === '/register') {
+                // Allow access to auth pages
+                const route = Routes[path];
+                if (route) route();
+            } else {
+                // Redirect to root for any other page
+                navigateTo('/');
+            }
         }
     })
     .catch(() => {
+        // On error, redirect to root
         navigateTo('/');
     });
-}
-document.addEventListener('DOMContentLoaded', () => {
+}document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar a').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();

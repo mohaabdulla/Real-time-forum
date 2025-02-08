@@ -59,7 +59,7 @@ function showChatPage() {
 function showLoginRegisterPage() {
     hideAllPages();
     document.getElementById('loginRegisterContainer').style.display = 'block';
-    document.getElementById('login-form-container').style.display = 'block'; // Show login form by default
+    document.getElementById('login-form-container').style.display = 'block'; 
     document.getElementById('sidebar').style.display = 'none';
     document.getElementById('right-sidebar').style.display = 'none';
     document.getElementById('showLogin').style.display = 'block';
@@ -122,7 +122,7 @@ function showChatPage() {
 function router() {
     const path = window.location.pathname;
     
-    // First check authentication status
+  
     fetch('/check-auth', {
         method: 'GET',
         credentials: 'include',
@@ -132,12 +132,12 @@ function router() {
     })
     .then(response => {
         if (response.ok) {
-            // User is authenticated
+
             if (path === '/' || path === '/login' || path === '/register') {
-                // Redirect to home if trying to access auth pages while logged in
+
                 navigateTo('/home');
             } else {
-                // For other valid routes, show the requested page
+
                 const route = Routes[path];
                 if (route) {
                     route();
@@ -146,20 +146,19 @@ function router() {
                 }
             }
         } else {
-            // User is not authenticated
+
             if (path === '/' || path === '/login' || path === '/register') {
-                // Allow access to auth pages
+
                 const route = Routes[path];
                 if (route) route();
             } else {
-                // Redirect to root for any other page
+
                 navigateTo('/');
             }
         }
     })
     .catch(() => {
-        // On error, redirect to root
-        navigateTo('/');
+        navigateTo('/home');
     });
 }document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.sidebar a').forEach(link => {

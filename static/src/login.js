@@ -24,16 +24,22 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
             if (!response.ok) {
                 document.getElementById('login-message').innerText = data.message;
             } else {
+                console.log('Login response data:', data);
                 localStorage.setItem('currentUserId', data.userId);
-                console.log('Stored userId:', data.userId);
+                localStorage.setItem('currentUserEmail', data.email);
+                const userList = document.getElementById('userList');
+                if (userList) {
+                    userList.setAttribute('data-current-user', data.email);
+                    console.log('Set current user attribute:', userList.getAttribute('data-current-user'));
+                }
+                
                 document.getElementById('logout-button').style.display = 'none';
                 document.getElementById('showLogin').style.display = 'none';
                 document.getElementById('showRegister').style.display = 'none';
                 document.getElementById('loginRegisterContainer').style.display = 'none';
                 history.pushState({}, '', '/home');
                 router();
-            }
-            
+            }            
         } else {
             document.getElementById('login-message').innerText = "Server error occurred";
         }

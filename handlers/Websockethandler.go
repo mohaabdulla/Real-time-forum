@@ -35,16 +35,20 @@ func BroadcastMessages() {
 }
 
 func HandleConnection(conn *websocket.Conn, r *http.Request) {
-    defer conn.Close()
+    if conn == nil {
+        return
+    }
+    
     currentUser := GetUserEmailFromContext(r)
-
-    // Register user connection
     UserMutex.Lock()
     users[currentUser] = models.User{
         Email: currentUser,
         Conn:  conn,
     }
     UserMutex.Unlock()
+    
+    // Rest of the connection handling...
+    defer conn.Close()
 
     // Update online status in database
     database.DBInstance.DB.Exec("UPDATE users SET is_online = 1 WHERE email = ?", currentUser)
@@ -57,7 +61,9 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
     // Clean up on disconnect
     defer func() {
         UserMutex.Lock()
-        delete(users, currentUser)
+        if _, exists := users[currentUser]; exists {
+            delete(users, currentUser)
+        }
         UserMutex.Unlock()
     }()
 
@@ -113,6 +119,9 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
     }
 }
 func List(conn *websocket.Conn, currentUser string) {
+    if conn == nil {
+        return
+    }
 	query := `
         WITH LastMessages AS (
             SELECT 

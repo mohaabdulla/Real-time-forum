@@ -26,6 +26,8 @@ document.getElementById('register-form').addEventListener('submit', async (event
                 history.pushState({}, '', '/');
                 router();
             } else {
+                localStorage.setItem('currentUserId', data.userId);
+                localStorage.setItem('currentUserEmail', data.email);
                 document.getElementById('logout-button').style.display = 'none';
                 document.getElementById('showLogin').style.display = 'none';
                 document.getElementById('showRegister').style.display = 'none';

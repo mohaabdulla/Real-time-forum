@@ -77,7 +77,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		cookies.SetLoginCookie(w, sessionToken)
 
 		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(map[string]string{"message": "User registered successfully"})
+		// After successful registration and session creation
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"message": "User registered successfully",
+			"userId": user.ID,
+		})
+
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		json.NewEncoder(w).Encode(map[string]string{"message": "Method not allowed"})

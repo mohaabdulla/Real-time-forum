@@ -3,9 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+
 	"real-time-forum/cookies"
 	database "real-time-forum/database"
-	models "real-time-forum/models"
 )
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
@@ -30,15 +30,15 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 			database.SetUserOffline(email)
 
 			UserMutex.Lock()
-			if _, exists := users[email]; exists {
-				for _, user := range users {
-					user.Conn.WriteJSON(models.Chat{
-						Type:    "user-status",
-						Sender:  email,
-						Content: "offline",
-					})
-				}
-				delete(users, email)
+			currentUser := GetUserEmailFromContext(r)
+			if user, exists := users[currentUser]; exists && user.Conn != nil {
+				// Only try to send WebSocket message if connection exists
+				user.Conn.WriteJSON(map[string]string{
+					"type":   "user-status",
+					"status": "offline",
+				})
+				user.Conn.Close()
+				delete(users, currentUser)
 			}
 			UserMutex.Unlock()
 

@@ -50,10 +50,12 @@ func GetChatHistory(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to fetch chat history", http.StatusInternalServerError)
 		return
 	}
+	log.Println(messages)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(messages)
 }
+
 func MessageHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)

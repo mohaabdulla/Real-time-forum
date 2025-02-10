@@ -57,7 +57,6 @@ function loadMoreMessages() {
     .then(response => response.json())
     .then(messages => {
         if (messages.length > 0) {
-            messages.reverse();
             const oldMessages = messageHistory.innerHTML;
             messages.forEach(message => {
                 const currentUser = document.getElementById('userList')?.getAttribute('data-current-user');

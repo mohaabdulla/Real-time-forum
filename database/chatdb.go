@@ -10,20 +10,20 @@ import (
 
 func GetChatHistory(user1, user2 string, offset, limit int) ([]models.Chat, error) {
 	query := `
-        SELECT
-    m.content,
-    s.nickname as sender,
-    r.nickname as receiver,
-    s.id as sender_id,
-    r.id as receiver_id,
-    m.created_at
+		SELECT
+	m.content,
+	s.nickname as sender,
+	r.nickname as receiver,
+	s.id as sender_id,
+	r.id as receiver_id,
+	m.created_at
 	FROM messages m
 	JOIN users s ON m.sender_id = s.id
 	JOIN users r ON m.receiver_id = r.id
 	WHERE (s.email = ? AND r.email = ?) OR (s.email = ? AND r.email = ?)
-	ORDER BY m.created_at ASC
+	ORDER BY m.created_at DESC
 	LIMIT ? OFFSET ?
-    `
+	`
 	rows, err := DBInstance.DB.Query(query, user1, user2, user2, user1, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("error querying chat history: %v", err)

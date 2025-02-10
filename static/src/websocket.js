@@ -56,6 +56,7 @@ function loadMoreMessages() {
     .then(response => response.json())
     .then(messages => {
         if (messages.length > 0) {
+            messages.reverse();
             const oldMessages = messageHistory.innerHTML;
             messages.forEach(message => {
                 const currentUser = document.getElementById('userList').getAttribute('data-current-user');
@@ -353,7 +354,7 @@ function showNotification(messageSender, messageContent) {
     if (notificationPermission && document.hidden) {
         new Notification(`New message from ${messageSender}`, {
             body: messageContent
-        });
+        })
     }
     
     // In-page notification

@@ -396,3 +396,30 @@ function showInPageNotification(messageSender) {
         notification.remove();
     }, 5000);
 }
+
+function handleTypingStatus(message) {
+    const typingIndicator = document.getElementById('typing-indicator') || createTypingIndicator();
+    if (message.status === 'typing') {
+        typingIndicator.style.display = 'block';
+        typingIndicator.textContent = `${message.sender} is typing...`;
+    } else {
+        typingIndicator.style.display = 'none';
+    }
+}
+
+function handleChatMessage(message) {
+    if (message.sender === selectedUser || message.receiver === selectedUser) {
+        displayMessage(message, message.sender === selectedUser ? 'received' : 'sent');
+        if (document.hidden) {
+            showNotification(message.sender, message.content);
+        }
+    }
+}
+
+function createTypingIndicator() {
+    const indicator = document.createElement('div');
+    indicator.id = 'typing-indicator';
+    indicator.className = 'typing-indicator';
+    chatContainer.appendChild(indicator);
+    return indicator;
+}

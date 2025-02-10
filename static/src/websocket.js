@@ -42,12 +42,13 @@ function initializeScrollListener() {
 }
 
 function loadMoreMessages() {
-    if (isLoadingMessages) return;
+    if (isLoadingMessages || !document.getElementById('chat-container')) return;
 
-    const currentOffset = document.querySelectorAll('.message').length;
+    const currentOffset = document.querySelectorAll('.message')?.length || 0;
     const messageHistory = document.getElementById('chat-container');
-    const oldScrollHeight = messageHistory.scrollHeight;
+    if (!messageHistory) return;
 
+    const oldScrollHeight = messageHistory.scrollHeight;
     isLoadingMessages = true;
 
     fetch(`/chat/history?user=${selectedUser}&offset=${currentOffset}&limit=10`, {
@@ -55,10 +56,10 @@ function loadMoreMessages() {
     })
     .then(response => response.json())
     .then(messages => {
-        if (messages.length > 0) {
+        if (messages.length > 0 ) {
             const oldMessages = messageHistory.innerHTML;
             messages.forEach(message => {
-                const currentUser = document.getElementById('userList').getAttribute('data-current-user');
+                const currentUser = document.getElementById('userList')?.getAttribute('data-current-user');
                 const isCurrentUser = message.sender === currentUser;
 
                 const messageElement = `
@@ -94,9 +95,6 @@ function prependMessage(message, type) {
 function displayMessage(message, type) {
     const currentUserId = localStorage.getItem('currentUserId');
     const messageType = message.sender === currentUserId ? 'sent' : 'received';
-    console.log('message sender:', message.sender);
-    console.log('currentUserId:', currentUserId);
-    console.log('messageType:', messageType);
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${messageType}`;
     messageDiv.innerHTML = `
@@ -105,88 +103,85 @@ function displayMessage(message, type) {
             <div class="message-time">${new Date(message.time).toLocaleTimeString()}</div>
         </div>
     `;
-    chatContainer.appendChild(messageDiv);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+    chatContainer.appendChild(messageDiv); 
+    chatContainer.scrollTop = chatContainer.scrollHeight; 
 }
 
 function connectWebSocket() {
-    ws = new WebSocket('ws://localhost:8080/ws');
+    fetch('/check-auth', {
+        method: 'GET',
+        credentials: 'include'
+    })
+    .then(response => {
+        if (!response.ok) {
+            console.log('User not authenticated, skipping WebSocket connection');
+            return;
+        }
+        
+        ws = new WebSocket('ws://localhost:8080/ws');
 
-    ws.onopen = function() {
-        console.log('WebSocket connection established');
-        requestUserList();
-        setInterval(requestUserList, 100);
-    };
+        ws.onopen = function() {
+            console.log('WebSocket connection established');
+            requestUserList();
+            setInterval(requestUserList, 100);
+        };
 
-    let typingTimer;
+        let typingTimer;
 
-    document.getElementById('messageInput').addEventListener('input', function() {
-        if (selectedUser) {
-            // Send typing status
-            const message = {
-                type: 'typing-status',
-                receiver: selectedUser,
-                status: 'typing'
-            };
-            ws.send(JSON.stringify(message));
-
-            // Clear previous timer
-            clearTimeout(typingTimer);
-
-            // Set new timer to send stopped typing status
-            typingTimer = setTimeout(() => {
+        document.getElementById('messageInput').addEventListener('input', function() {
+            if (selectedUser) {
+        
                 const message = {
                     type: 'typing-status',
                     receiver: selectedUser,
-                    status: 'stopped'
+                    status: 'typing'
                 };
                 ws.send(JSON.stringify(message));
-            }, 1000);
-        }
+
+                // Clear previous timer
+                clearTimeout(typingTimer);
+
+                // Set new timer to send stopped typing status
+                typingTimer = setTimeout(() => {
+                    const message = {
+                        type: 'typing-status',
+                        receiver: selectedUser,
+                        status: 'stopped'
+                    };
+                    ws.send(JSON.stringify(message));
+                }, 1000);
+            }
+        });
+
+        ws.onmessage = function(event) {
+            const message = JSON.parse(event.data);
+        
+            if (message.type === 'user-status' || message.type === 'user-list') {
+                requestUserList();
+                updateUserList(message.users);
+            } else if (message.type === 'typing-status') {
+                handleTypingStatus(message);
+            } else if (message.type === 'chat-message') {
+                handleChatMessage(message);
+            }
+        };
+
+        ws.onerror = function(error) {
+            console.error('WebSocket error:', error);
+        };
+
+        ws.onclose = function() {
+            console.log('WebSocket connection closed');
+            if (!isPageRefreshing && wsReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                wsReconnectAttempts++;
+                setTimeout(connectWebSocket, 1000 * wsReconnectAttempts);
+            }
+        };
+    })
+    .catch(error => {
+        console.error('Auth check failed:', error);
     });
-
-    ws.onmessage = function(event) {
-        const message = JSON.parse(event.data);
-    
-        if (message.type === 'user-status' || message.type === 'user-list') {
-            // Immediately update user list when receiving status changes
-            requestUserList();
-            updateUserList(message.users);
-        } else if (message.type === 'typing-status') {
-            const typingIndicator = document.getElementById('typing-indicator');
-            if (message.status === 'typing') {
-                typingIndicator.style.display = 'block';
-                typingIndicator.textContent = `${message.sender} is typing...`;
-            } else {
-                typingIndicator.style.display = 'none';
-            }
-        } else if (message.type === 'chat-message') {
-            const currentUser = document.getElementById('userList').getAttribute('data-current-user');
-            const messageType = message.sender === currentUser ? 'sent' : 'received';
-
-            // If the message is for the selected user, display it
-            if (message.sender === selectedUser) {
-                displayMessage(message, messageType);
-            } else {
-                // If the user is not in the chat window, show in-page notification
-                showInPageNotification(message.sender);
-            }
-        }
-    };
-
-    ws.onerror = function(error) {
-        console.error('WebSocket error:', error);
-    };
-
-    ws.onclose = function() {
-        console.log('WebSocket connection closed');
-        if (!isPageRefreshing && wsReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-            wsReconnectAttempts++;
-            setTimeout(connectWebSocket, 1000 * wsReconnectAttempts);
-        }
-    };
 }
-
 // Add event listener for when user leaves/closes the page
 window.addEventListener('beforeunload', () => {
     const message = {
@@ -210,19 +205,26 @@ function updateUserList(users) {
 
     const userList = document.getElementById('userList');
     if (!userList) {
+        console.log('UserList element not found, skipping update');
         return;
     }
 
-    userList.innerHTML = '';
-    users.forEach(user => {
-        const li = document.createElement('li');
-        li.textContent = user.nickname;
-        li.classList.add('user-list-item');
-        li.classList.add(user.isOnline ? 'online' : 'offline');
-        li.onclick = () => selectUser(user.nickname, user.isOnline);
-        userList.appendChild(li);
-    });
+    // Clear existing list only if we have valid users to display
+    if (users.length > 0) {
+        userList.innerHTML = '';
+        users.forEach(user => {
+            if (user && user.nickname) {
+                const li = document.createElement('li');
+                li.textContent = user.nickname;
+                li.classList.add('user-list-item');
+                li.classList.add(user.isOnline ? 'online' : 'offline');
+                li.onclick = () => selectUser(user.nickname, user.isOnline);
+                userList.appendChild(li);
+            }
+        });
+    }
 }
+
 
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
@@ -340,12 +342,25 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    requestNotificationPermission();
-    connectWebSocket();
-
-    requestUserList();
-
-    document.getElementById('logout-button').addEventListener('click', handleLogout);
+    fetch('/check-auth', {
+        method: 'GET',
+        credentials: 'include'
+    })
+    .then(response => {
+        if (response.ok) {
+            requestNotificationPermission();
+            connectWebSocket();
+            requestUserList();
+            
+            const logoutButton = document.getElementById('logout-button');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', handleLogout);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Auth check failed:', error);
+    });
 });
 
 function showNotification(messageSender, messageContent) {

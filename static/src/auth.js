@@ -24,7 +24,7 @@ async function checkAuthStatus() {
             document.getElementById('logout-button').style.display = 'none';
             document.getElementById('showLogin').style.display = 'none';
             document.getElementById('showRegister').style.display = 'none';
-            // Remove the automatic redirect
+        
         } else {
             document.getElementById('logout-button').style.display = 'none';
             document.getElementById('showLogin').style.display = 'block';

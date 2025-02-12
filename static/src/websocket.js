@@ -123,7 +123,6 @@ function connectWebSocket() {
         ws.onopen = function() {
             console.log('WebSocket connection established');
             requestUserList();
-            setInterval(requestUserList, 100);
         };
 
         let typingTimer;
@@ -138,10 +137,10 @@ function connectWebSocket() {
                 };
                 ws.send(JSON.stringify(message));
 
-                // Clear previous timer
+
                 clearTimeout(typingTimer);
 
-                // Set new timer to send stopped typing status
+
                 typingTimer = setTimeout(() => {
                     const message = {
                         type: 'typing-status',
@@ -157,8 +156,9 @@ function connectWebSocket() {
             const message = JSON.parse(event.data);
         
             if (message.type === 'user-status' || message.type === 'user-list') {
-                requestUserList();
                 updateUserList(message.users);
+            } else if (message.type === 'user-joined' || message.type === 'user-left' || message.type === 'user-registered') {
+                requestUserList();
             } else if (message.type === 'typing-status') {
                 handleTypingStatus(message);
             } else if (message.type === 'chat-message') {
@@ -182,7 +182,7 @@ function connectWebSocket() {
         console.error('Auth check failed:', error);
     });
 }
-// Add event listener for when user leaves/closes the page
+
 window.addEventListener('beforeunload', () => {
     const message = {
         type: 'user-status',
@@ -208,8 +208,6 @@ function updateUserList(users) {
         console.log('UserList element not found, skipping update');
         return;
     }
-
-    // Clear existing list only if we have valid users to display
     if (users.length > 0) {
         userList.innerHTML = '';
         users.forEach(user => {

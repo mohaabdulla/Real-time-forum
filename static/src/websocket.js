@@ -364,20 +364,24 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function showNotification(messageSender, messageContent) {
-    // Browser notification
+
     if (notificationPermission && document.hidden) {
         new Notification(`New message from ${messageSender}`, {
             body: messageContent
-        })
+        });
     }
     
-    // In-page notification
+
     const notification = document.createElement('div');
     notification.classList.add('notification-alert');
     notification.textContent = `New message from ${messageSender}`;
     document.body.appendChild(notification);
-}
+    
 
+    setTimeout(() => {
+        notification.remove();
+    }, 4000);
+}
 function showInPageNotification(messageSender) {
     const notification = document.createElement('div');
     notification.classList.add('in-page-notification');
@@ -393,7 +397,7 @@ function showInPageNotification(messageSender) {
 
     setTimeout(() => {
         notification.remove();
-    }, 5000);
+    }, 4000);
 }
 
 function handleTypingStatus(message) {

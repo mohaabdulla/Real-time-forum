@@ -42,13 +42,12 @@ function initializeScrollListener() {
 }
 
 function loadMoreMessages() {
-    if (isLoadingMessages || !document.getElementById('chat-container')) return;
+    if (isLoadingMessages || !hasMoreMessages) return;
 
     const currentOffset = document.querySelectorAll('.message')?.length || 0;
     const messageHistory = document.getElementById('chat-container');
     if (!messageHistory) return;
 
-    const oldScrollHeight = messageHistory.scrollHeight;
     isLoadingMessages = true;
 
     fetch(`/chat/history?user=${selectedUser}&offset=${currentOffset}&limit=10`, {
@@ -57,30 +56,42 @@ function loadMoreMessages() {
     .then(response => response.json())
     .then(messages => {
         if (messages.length > 0) {
-            const oldMessages = messageHistory.innerHTML;
+            const currentUserEmail = localStorage.getItem('currentUserEmail');
+            const fragment = document.createDocumentFragment();
+            
+            // Sort messages by date and time
+            messages.sort((a, b) => new Date(b.time) - new Date(a.time));
+            
             messages.forEach(message => {
-                const currentUser = document.getElementById('userList')?.getAttribute('data-current-user');
-                const isCurrentUser = message.sender === currentUser;
-
-                const messageElement = `
-                    <div class="message ${isCurrentUser ? 'sent' : 'received'}">
-                        <div class="message-content">
-                            <span class="message-text">${message.content}</span>
-                            <span class="message-time">${new Date(message.time).toLocaleTimeString()}</span>
+                const messageType = message.sender === currentUserEmail ? 'sent' : 'received';
+                const messageDate = new Date(message.time);
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${messageType}`;
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-text">${message.content}</div>
+                        <div class="message-meta">
+                            <span class="message-date">${messageDate.toLocaleDateString()}</span>
+                            <span class="message-time">${messageDate.toLocaleTimeString()}</span>
                         </div>
                     </div>
                 `;
-
-                messageHistory.innerHTML = messageElement + messageHistory.innerHTML;
+                fragment.appendChild(messageDiv);
             });
-
-            messageHistory.scrollTop = messageHistory.scrollHeight - oldScrollHeight;
+            
+            messageHistory.insertBefore(fragment, messageHistory.firstChild);
+            hasMoreMessages = messages.length === 10;
+        } else {
+            hasMoreMessages = false;
         }
     })
     .finally(() => {
         isLoadingMessages = false;
     });
 }
+
+
+
 
 function prependMessage(message, type) {
     const messageDiv = document.createElement('div');
@@ -93,19 +104,25 @@ function prependMessage(message, type) {
 }
 
 function displayMessage(message, type) {
-    const currentUserId = localStorage.getItem('currentUserId');
-    const messageType = message.sender === currentUserId ? 'sent' : 'received';
+    const currentUserEmail = localStorage.getItem('currentUserEmail');
+    const messageType = message.sender === currentUserEmail ? 'sent' : 'received';
+    const messageDate = new Date(message.time);
+    
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${messageType}`;
     messageDiv.innerHTML = `
         <div class="message-content">
             <div class="message-text">${message.content}</div>
-            <div class="message-time">${new Date(message.time).toLocaleTimeString()}</div>
+            <div class="message-meta">
+                <span class="message-date">${messageDate.toLocaleDateString()}</span>
+                <span class="message-time">${messageDate.toLocaleTimeString()}</span>
+            </div>
         </div>
     `;
-    chatContainer.appendChild(messageDiv); 
-    chatContainer.scrollTop = chatContainer.scrollHeight; 
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
 }
+
 
 function connectWebSocket() {
     fetch('/check-auth', {
@@ -114,12 +131,15 @@ function connectWebSocket() {
     })
     .then(response => {
         if (!response.ok) {
-            console.log('User not authenticated, skipping WebSocket connection');
-            return;
+            throw new Error('Not authenticated');
         }
+        return response.json();
+    })
+    .then(userData => {
+        localStorage.setItem('currentUserEmail', userData.email);
         
         ws = new WebSocket('ws://localhost:8080/ws');
-
+        
         ws.onopen = function() {
             console.log('WebSocket connection established');
             requestUserList();
@@ -182,7 +202,6 @@ function connectWebSocket() {
         console.error('Auth check failed:', error);
     });
 }
-
 window.addEventListener('beforeunload', () => {
     const message = {
         type: 'user-status',
@@ -227,6 +246,7 @@ function updateUserList(users) {
 document.getElementById('send').addEventListener('click', function() {
     const messageInput = document.getElementById('messageInput');
     const content = messageInput.value.trim();
+    const currentUserEmail = localStorage.getItem('currentUserEmail');
 
     if (!selectedUser || !content) {
         alert('Please select a user and enter a message.');
@@ -235,6 +255,7 @@ document.getElementById('send').addEventListener('click', function() {
 
     const message = {
         type: 'chat-message',
+        sender: currentUserEmail,  // Set the sender explicitly
         receiver: selectedUser,
         content: content,
         time: new Date().toISOString(),

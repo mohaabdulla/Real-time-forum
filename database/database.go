@@ -121,12 +121,13 @@ func CreateTables(db *sql.DB) error {
 	CREATE TABLE IF NOT EXISTS messages (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		content TEXT NOT NULL,
-		sender_id INTEGER NOT NULL,
-		receiver_id INTEGER NOT NULL,
+		sender_email TEXT NOT NULL,
+		receiver_email TEXT NOT NULL,
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-		FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
-		FOREIGN KEY (receiver_id) REFERENCES users (id) ON DELETE CASCADE
+		FOREIGN KEY (sender_email) REFERENCES users (email) ON DELETE CASCADE,
+		FOREIGN KEY (receiver_email) REFERENCES users (email) ON DELETE CASCADE
 	);`
+	
 	if _, err := db.Exec(createMessageTable); err != nil {
 		return fmt.Errorf("error creating messages table: %v", err)
 	}

@@ -579,26 +579,28 @@ body {
     transform: scale(1.05);
 }
 .message {
-    margin: 10px;
-    padding: 10px;
-    max-width: 70%;
-    border-radius: 15px;
-    word-wrap: break-word;
+    width: 100%;
+    display: flex;
 }
 .sent {
-    float: right;
-    background-color: #E8E8E8;
-    border-bottom-right-radius: 5px;
-    margin-left: auto;
+    justify-content: flex-end;
 }
 .received {
-    float: left;
-    background-color: #E8E8E8;
-    border-bottom-left-radius: 5px;
-    margin-right: auto;
+    justify-content: flex-start;
 }
 .message-content {
+    max-width: 70%;
     padding: 8px;
+    margin: 10px;
+    border-radius: 15px;
+    word-wrap: break-word;
+    background-color: #E8E8E8;
+}
+.sent .message-content {
+    border-bottom-right-radius: 5px;
+}
+.received .message-content {
+    border-bottom-left-radius: 5px;
 }
 .message-time {
     font-size: 0.8em;
@@ -630,6 +632,18 @@ body {
     height: calc(100vh - 40px);
     overflow-y: auto;
 }
+.message-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 5px;
+}
+
+.message-date {
+    margin-right: 10px;
+}
+
 .users-sidebar h3 {
     color: #ecf0f1;
     margin-bottom: 20px;

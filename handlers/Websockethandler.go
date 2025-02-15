@@ -100,14 +100,12 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
         if msg.Type == "chat-message" {
             msg.Sender = currentUser
             msg.Time = time.Now().Format(time.RFC3339)
-
-            // Save message to database
+        
             if err := database.SaveMessage(msg.Sender, msg.Receiver, msg.Content); err != nil {
                 log.Printf("Error saving message: %v", err)
                 continue
             }
-
-            // Send to receiver if online
+        
             UserMutex.Lock()
             if receiver, exists := users[msg.Receiver]; exists {
                 if err := receiver.Conn.WriteJSON(msg); err != nil {
@@ -115,7 +113,7 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
                 }
             }
             UserMutex.Unlock()
-        }
+        }        
     }
 }
 func List(conn *websocket.Conn, currentUser string) {

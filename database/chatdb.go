@@ -1,32 +1,30 @@
 package RealTimeForum
 
 import (
-	"errors"
 	"fmt"
 	"log"
 
 	models "real-time-forum/models"
 )
 
-func GetChatHistory(user1, user2 string, offset, limit int) ([]models.Chat, error) {
-	query := `
-		SELECT
-	m.content,
-	s.nickname as sender,
-	r.nickname as receiver,
-	s.id as sender_id,
-	r.id as receiver_id,
-	m.created_at
-	FROM messages m
-	JOIN users s ON m.sender_id = s.id
-	JOIN users r ON m.receiver_id = r.id
-	WHERE (s.email = ? AND r.email = ?) OR (s.email = ? AND r.email = ?)
-	ORDER BY m.created_at DESC
-	LIMIT ? OFFSET ?
-	`
-	rows, err := DBInstance.DB.Query(query, user1, user2, user2, user1, limit, offset)
+func GetChatHistory(user1Email, user2Email string, offset, limit int) ([]models.Chat, error) {
+    query := `
+        SELECT 
+            m.content,
+            s.email as sender,
+            r.email as receiver,
+            m.created_at
+        FROM messages m
+        JOIN users s ON m.sender_id = s.id
+        JOIN users r ON m.receiver_id = r.id
+        WHERE (s.email = ? AND r.email = ?) 
+           OR (s.email = ? AND r.email = ?)
+        ORDER BY DATE(m.created_at) DESC, TIME(m.created_at) DESC
+        LIMIT ? OFFSET ?
+    `
+    rows, err := DBInstance.DB.Query(query, user1Email, user2Email, user2Email, user1Email, limit, offset)
 	if err != nil {
-		return nil, fmt.Errorf("error querying chat history: %v", err)
+		return nil, err
 	}
 	defer rows.Close()
 
@@ -37,8 +35,6 @@ func GetChatHistory(user1, user2 string, offset, limit int) ([]models.Chat, erro
 			&msg.Content,
 			&msg.Sender,
 			&msg.Receiver,
-			&msg.Sender_id,
-			&msg.Receiver_id,
 			&msg.Time,
 		)
 		if err != nil {
@@ -56,27 +52,14 @@ func GetChatHistory(user1, user2 string, offset, limit int) ([]models.Chat, erro
 }
 
 func SaveMessage(senderEmail, receiverEmail, content string) error {
-	// Get user IDs first
 	query := `
-		INSERT INTO messages (sender_id, receiver_id, content, created_at)
-		SELECT 
-			(SELECT id FROM users WHERE email = ?),
-			(SELECT id FROM users WHERE email = ?),
-			?,
-			CURRENT_TIMESTAMP
-		WHERE EXISTS (SELECT 1 FROM users WHERE email = ?)
-		AND EXISTS (SELECT 1 FROM users WHERE email = ?)
-	`
-
-	result, err := DBInstance.DB.Exec(query, senderEmail, receiverEmail, content, senderEmail, receiverEmail)
-	if err != nil {
-		return err
-	}
-
-	rows, err := result.RowsAffected()
-	if rows == 0 {
-		return errors.New("no sender or receiver found with the provided emails")
-	}
-
+        INSERT INTO messages (sender_id, receiver_id, content, created_at)
+        SELECT 
+            (SELECT id FROM users WHERE email = ?),
+            (SELECT id FROM users WHERE email = ?),
+            ?,
+            CURRENT_TIMESTAMP
+    `
+	_, err := DBInstance.DB.Exec(query, senderEmail, receiverEmail, content)
 	return err
 }

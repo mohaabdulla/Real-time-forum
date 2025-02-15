@@ -49,6 +49,7 @@ function loadMoreMessages() {
     if (!messageHistory) return;
 
     isLoadingMessages = true;
+    const scrollHeightBefore = messageHistory.scrollHeight;
 
     fetch(`/chat/history?user=${selectedUser}&offset=${currentOffset}&limit=10`, {
         credentials: 'include'
@@ -57,10 +58,9 @@ function loadMoreMessages() {
     .then(messages => {
         if (messages.length > 0) {
             const currentUserEmail = localStorage.getItem('currentUserEmail');
-            const fragment = document.createDocumentFragment();
             
-            // Sort messages by date and time
-            messages.sort((a, b) => new Date(b.time) - new Date(a.time));
+            // Sort messages by oldest first
+            messages.sort((a, b) => new Date(a.time) - new Date(b.time));
             
             messages.forEach(message => {
                 const messageType = message.sender === currentUserEmail ? 'sent' : 'received';
@@ -76,10 +76,10 @@ function loadMoreMessages() {
                         </div>
                     </div>
                 `;
-                fragment.appendChild(messageDiv);
+                // Add messages to the bottom when loading older ones
+                chatContainer.appendChild(messageDiv);
             });
             
-            messageHistory.insertBefore(fragment, messageHistory.firstChild);
             hasMoreMessages = messages.length === 10;
         } else {
             hasMoreMessages = false;
@@ -89,10 +89,6 @@ function loadMoreMessages() {
         isLoadingMessages = false;
     });
 }
-
-
-
-
 function prependMessage(message, type) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${type}`;
@@ -280,14 +276,14 @@ function selectUser(user, isOnline) {
         selectedUser = data.email;
         const currentUser = document.getElementById('userList').getAttribute('data-current-user');
 
-        page = 0;
-        hasMoreMessages = true;
         chatContainer.innerHTML = '';
+        hasMoreMessages = true;
 
         history.pushState({}, '', '/chat');
         router();
 
-        fetch(`/chat/history?user=${selectedUser}&page=${page}&limit=${messagesPerPage}`, {
+        // Fetch most recent messages first
+        fetch(`/chat/history?user=${selectedUser}&offset=0&limit=${messagesPerPage}`, {
             credentials: 'include'
         })
         .then(response => {
@@ -300,10 +296,13 @@ function selectUser(user, isOnline) {
             if (messages.length < messagesPerPage) {
                 hasMoreMessages = false;
             }
+            // Display messages in chronological order
             messages.forEach(message => {
                 const messageType = message.sender === currentUser ? 'sent' : 'received';
                 displayMessage(message, messageType);
             });
+            // Scroll to bottom to show newest messages
+            chatContainer.scrollTop = chatContainer.scrollHeight;
         })
         .catch(error => {
             console.error('Error fetching chat history:', error);

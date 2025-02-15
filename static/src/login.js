@@ -41,7 +41,7 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
                 router();
             }            
         } else {
-            document.getElementById('login-message').innerText = "Server error occurred";
+            document.getElementById('login-message').innerText = "USER NAME OR PASSWORD IS INCORRECT";
         }
     } catch (error) {
         document.getElementById('login-message').innerText = "An error occurred. Please try again.";

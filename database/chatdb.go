@@ -19,7 +19,7 @@ func GetChatHistory(user1Email, user2Email string, offset, limit int) ([]models.
         JOIN users r ON m.receiver_id = r.id
         WHERE (s.email = ? AND r.email = ?) 
            OR (s.email = ? AND r.email = ?)
-        ORDER BY DATE(m.created_at) DESC, TIME(m.created_at) DESC
+        ORDER BY DATE(m.created_at) ASC, TIME(m.created_at) ASC
         LIMIT ? OFFSET ?
     `
     rows, err := DBInstance.DB.Query(query, user1Email, user2Email, user2Email, user1Email, limit, offset)

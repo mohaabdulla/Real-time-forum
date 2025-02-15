@@ -37,7 +37,7 @@ document.getElementById('register-form').addEventListener('submit', async (event
                 router();
             }
         } else {
-            document.getElementById('register-message').innerText = "Server error occurred";
+            document.getElementById('register-message').innerText = "EMAIL ALREADY EXISTS";
         }
     } catch (error) {
         document.getElementById('register-message').innerText = "An error occurred. Please try again.";

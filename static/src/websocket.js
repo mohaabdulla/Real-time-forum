@@ -44,12 +44,13 @@ function initializeScrollListener() {
 function loadMoreMessages() {
     if (isLoadingMessages || !hasMoreMessages) return;
 
-    const currentOffset = document.querySelectorAll('.message')?.length || 0;
-    const messageHistory = document.getElementById('chat-container');
-    if (!messageHistory) return;
+    const chatContainer = document.getElementById('chat-container');
+    if (!chatContainer) return;
 
     isLoadingMessages = true;
-    const scrollHeightBefore = messageHistory.scrollHeight;
+    const currentOffset = document.querySelectorAll('.message')?.length || 0;
+    const scrollHeightBefore = chatContainer.scrollHeight;
+    const scrollPositionBefore = chatContainer.scrollTop;
 
     fetch(`/chat/history?user=${selectedUser}&offset=${currentOffset}&limit=10`, {
         credentials: 'include'
@@ -59,9 +60,9 @@ function loadMoreMessages() {
         if (messages.length > 0) {
             const currentUserEmail = localStorage.getItem('currentUserEmail');
             
-            // Sort messages by oldest first
-            messages.sort((a, b) => new Date(a.time) - new Date(b.time));
-            
+            // Reverse the order of the messages
+            messages.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+
             messages.forEach(message => {
                 const messageType = message.sender === currentUserEmail ? 'sent' : 'received';
                 const messageDate = new Date(message.time);
@@ -76,11 +77,12 @@ function loadMoreMessages() {
                         </div>
                     </div>
                 `;
-                // Add messages to the bottom when loading older ones
-                chatContainer.appendChild(messageDiv);
+                chatContainer.prepend(messageDiv);
             });
-            
+
             hasMoreMessages = messages.length === 10;
+
+            chatContainer.scrollTop = scrollPositionBefore + (chatContainer.scrollHeight - scrollHeightBefore);
         } else {
             hasMoreMessages = false;
         }
@@ -251,7 +253,7 @@ document.getElementById('send').addEventListener('click', function() {
 
     const message = {
         type: 'chat-message',
-        sender: currentUserEmail,  // Set the sender explicitly
+        sender: currentUserEmail, 
         receiver: selectedUser,
         content: content,
         time: new Date().toISOString(),

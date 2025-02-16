@@ -117,7 +117,7 @@ function displayMessage(message, type) {
             </div>
         </div>
     `;
-    chatContainer.appendChild(messageDiv);
+    chatContainer.insertBefore(messageDiv, chatContainer.firstChild);
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
@@ -298,6 +298,9 @@ function selectUser(user, isOnline) {
             if (messages.length < messagesPerPage) {
                 hasMoreMessages = false;
             }
+
+            messages.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+    
             // Display messages in chronological order
             messages.forEach(message => {
                 const messageType = message.sender === currentUser ? 'sent' : 'received';

@@ -441,6 +441,32 @@ function handleChatMessage(message) {
         }
     }
 }
+document.getElementById('messageInput').addEventListener('keypress', function(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        const messageInput = this;
+        const content = messageInput.value.trim();
+        const currentUserEmail = localStorage.getItem('currentUserEmail');
+
+        if (!selectedUser || !content) {
+            alert('Please select a user and enter a message.');
+            return;
+        }
+
+        const message = {
+            type: 'chat-message',
+            sender: currentUserEmail,
+            receiver: selectedUser,
+            content: content,
+            time: new Date().toISOString(),
+        };
+
+        ws.send(JSON.stringify(message));
+        displayMessage(message, 'sent');
+        messageInput.value = '';
+    }
+});
+
 
 function createTypingIndicator() {
     const indicator = document.createElement('div');

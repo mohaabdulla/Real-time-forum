@@ -61,7 +61,7 @@ function loadMoreMessages() {
             const currentUserEmail = localStorage.getItem('currentUserEmail');
             
             // Reverse the order of the messages
-            messages.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+            messages.sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
 
             messages.forEach(message => {
                 const messageType = message.sender === currentUserEmail ? 'sent' : 'received';
@@ -299,7 +299,7 @@ function selectUser(user, isOnline) {
                 hasMoreMessages = false;
             }
 
-            messages.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+            messages.sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
     
             // Display messages in chronological order
             messages.forEach(message => {

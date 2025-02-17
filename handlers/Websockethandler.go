@@ -73,7 +73,6 @@ func HandleConnection(conn *websocket.Conn, r *http.Request) {
     for {
         var msg models.Chat
         if err := conn.ReadJSON(&msg); err != nil {
-            log.Printf("WebSocket read error: %v", err)
             break
         }
 

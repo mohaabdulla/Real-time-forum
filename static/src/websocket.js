@@ -117,7 +117,7 @@ function displayMessage(message, type) {
             </div>
         </div>
     `;
-    chatContainer.insertBefore(messageDiv, chatContainer.firstChild);
+    chatContainer.appendChild(messageDiv);
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 

@@ -141,6 +141,7 @@ function connectWebSocket() {
         ws.onopen = function() {
             console.log('WebSocket connection established');
             requestUserList();
+            requestNotificationPermission(); // Request permission immediately
         };
 
         let typingTimer;
@@ -172,15 +173,24 @@ function connectWebSocket() {
 
         ws.onmessage = function(event) {
             const message = JSON.parse(event.data);
-        
-            if (message.type === 'user-status' || message.type === 'user-list') {
+            
+            if (message.type === 'chat-message') {
+                // Show notification regardless of chat window state
+                if (message.sender !== localStorage.getItem('currentUserEmail')) {
+                    showNotification(message.sender, message.content);
+                    showInPageNotification(message.sender);
+                }
+                
+                // Only update chat window if it's the current conversation
+                if (message.sender === selectedUser || message.receiver === selectedUser) {
+                    displayMessage(message, message.sender === selectedUser ? 'received' : 'sent');
+                }
+            } else if (message.type === 'user-status' || message.type === 'user-list') {
                 updateUserList(message.users);
             } else if (message.type === 'user-joined' || message.type === 'user-left' || message.type === 'user-registered') {
                 requestUserList();
             } else if (message.type === 'typing-status') {
                 handleTypingStatus(message);
-            } else if (message.type === 'chat-message') {
-                handleChatMessage(message);
             }
         };
 
@@ -199,8 +209,7 @@ function connectWebSocket() {
     .catch(error => {
         console.error('Auth check failed:', error);
     });
-}
-window.addEventListener('beforeunload', () => {
+}window.addEventListener('beforeunload', () => {
     const message = {
         type: 'user-status',
         status: 'offline'

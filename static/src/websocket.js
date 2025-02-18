@@ -403,9 +403,10 @@ function showNotification(messageSender, messageContent) {
 
     setTimeout(() => {
         notification.remove();
-    }, 4000);
+    }, 5000);
 }
 function showInPageNotification(messageSender) {
+    console.log(`Showing notification for message from: ${messageSender}`);
     const notification = document.createElement('div');
     notification.classList.add('in-page-notification');
     notification.innerHTML = `
@@ -420,7 +421,7 @@ function showInPageNotification(messageSender) {
 
     setTimeout(() => {
         notification.remove();
-    }, 4000);
+    }, 8000);
 }
 
 function handleTypingStatus(message) {
@@ -436,11 +437,18 @@ function handleTypingStatus(message) {
 function handleChatMessage(message) {
     if (message.sender === selectedUser || message.receiver === selectedUser) {
         displayMessage(message, message.sender === selectedUser ? 'received' : 'sent');
+        
+
+        if (message.sender !== selectedUser) {
+            showInPageNotification(message.sender);
+        }
+
         if (document.hidden) {
             showNotification(message.sender, message.content);
         }
     }
 }
+
 document.getElementById('messageInput').addEventListener('keypress', function(event) {
     if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
